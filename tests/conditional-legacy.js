@@ -195,6 +195,8 @@ module.exports = [
 			".isSupersetOf": "sky-core/polyfill/Set/prototype/isSupersetOf",
 			".isDisjointFrom": "sky-core/polyfill/Set/prototype/isDisjointFrom",
 			"Array.fromAsync": "sky-core/polyfill/Array/fromAsync",
+			/* Chrome128+ Firefox134+ Safari18.2+ */
+			"Promise.try": "sky-core/polyfill/Promise/try",
 			// ES2026
 			/* Chrome134+ Firefox138+ Safari18.4+ */
 			"Error.isError": "sky-core/polyfill/Error/isError",
