@@ -5,14 +5,15 @@
  * Chrome / Firefox 的启动参数（临时 profile、防缓存、禁更新等）由
  * local-test-runner 对应的 preset 提供；其余家族直接以 exe + URL 启动。
  *
- * WebKit 家族的目录名直接带 Safari 版本：MiniBrowser(10.0~12.1) 与
+ * WebKit 家族的目录名直接带 Safari 版本：MiniBrowser(9.1~12.1) 与
  * Playwright(13.2+)，无需维护映射表。-b 不提供 webkit/webkitmini 匹配名，
  * 两者只通过 safari 版本来选（版本区间天然区分两种实现）。
  *
- * IE 家族用 Edge 的 IE 模式模拟文档模式（ie=5/7/8/9/10/11）：
- * EdgeIEMode preset 启动 msedge --ie-mode-test，EmulateIE 插件按 ?ie=X 注入
- * X-UA-Compatible，条件注释按目标模式求值（ie<9 走 compat 产物，ie>=9 走 modern）。
- * IETester / VirtIE / Lisect / 忽忽浏览器等独立 IE 工具仍是手动测试。
+ * IE 家族各版本启动方式（见 versions 数组）：
+ *   IE6~10 用独立 exe（VirtIE6 / ThinApp）
+ *   IE11 用系统 iexplore.exe（IE preset）
+ *   IE5 用 mshta（IE-Embedding preset）
+ * 测试页的条件注释按目标版本求值（ie<9 走 compat 产物，ie>=9 走 modern）。
  */
 
 var BROWSER_FAMILIES = {
@@ -55,7 +56,7 @@ var BROWSER_FAMILIES = {
 		label: "IE",
 		names: ["ie"],
 		// IE6~10 用独立 exe；IE11 用内置 IE preset（iexplore）；
-		// IE5 用 IE-Embedding preset（mshta）
+		// IE5 用 IE-Embedding preset（mshta），并加 ?ie=5 让页面走 compat 产物
 		versions: [
 			{ version: "6", command: "D:/App/Browser/IE/Azure/VirtIE6 by Azure.no_plugins.exe" },
 			{ version: "7", command: "D:/App/Browser/IE/ThinApp/IE7.exe" },
@@ -63,9 +64,8 @@ var BROWSER_FAMILIES = {
 			{ version: "9", command: "D:/App/Browser/IE/ThinApp/IE9(64-bit).exe" },
 			{ version: "10", command: "D:/App/Browser/IE/ThinApp/IE10(32-bit).exe" },
 			{ version: "11", preset: "IE" },
-			{ version: "5", preset: "IE-Embedding" }
-		],
-		emulateIE: true
+			{ version: "5", preset: "IE-Embedding", emulateIE: true }
+		]
 	}
 };
 

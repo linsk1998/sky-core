@@ -160,12 +160,14 @@ async function collectTasks(runner, options) {
 			// 固定版本列表的家族（如 IE）：
 			// {version, command} → 独立 exe 启动
 			// {version, preset} → 走指定 preset（如 IE-Embedding 走 mshta）
+			// {version, emulateIE: true} → URL 加 ?ie=X 参数（页面走指定文档模式）
 			found = conf.versions.map(function(v) {
 				if(typeof v === "object") {
 					return {
 						version: v.version,
 						command: v.command,
 						preset: v.preset,
+						emulateIE: v.emulateIE,
 						conf: conf,
 						family: family
 					};
@@ -211,8 +213,8 @@ async function collectTasks(runner, options) {
 		return parseFloat(a.version) - parseFloat(b.version);
 	});
 	return tasks.map(function(item) {
-		// 有 command 的版本（独立 exe）不需要 ?ie=X 参数（不走 Edge IE 模式）
-		var isEmulated = item.conf.emulateIE && !item.command;
+		// 版本级 emulateIE 优先，家族级兜底；有 command（独立 exe）不加 ?ie=X
+		var isEmulated = (item.emulateIE || item.conf.emulateIE) && !item.command;
 		var task = {
 			flags: item.conf.flags ? item.conf.flags(item.command) : [],
 			url: "http://" + DEFAULT_HOST + ":" + options.port + "/sky-core/" + TEST_PAGE +
@@ -225,7 +227,6 @@ async function collectTasks(runner, options) {
 		if(item.command) {
 			task.command = item.command;
 		}
-		// 版本级 preset 优先，家族级 preset 兜底
 		var preset = item.preset || item.conf.preset;
 		if(preset) {
 			task.preset = preset;

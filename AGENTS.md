@@ -128,7 +128,7 @@ npm run test:local -- -b "chrome=146" -b "firefox=91"    # 多次 -b 会合并
 npm run test:local -- -p 8940 -t 180000                   # 端口（默认 8931）/ 单浏览器超时（默认 120s）
 ```
 
-浏览器范围语法：逗号分隔，`family` / `family=V`（精确）/ `family=A~B`（区间，整数边界按主版本 A~B 闭区间；边界带小数时精确到完整版本号，如 `firefox=3.5~3.6`）/ `family=A~`（下界）/ `family=~B`（上界）/ `!family` 排除。匹配名只有 **chrome / firefox / opera / safari / ie**。`ie` 走 Edge 的 IE 模式，版本即文档模式：`ie=5/7/8/9/10/11`，`ie=8` 及以下跑 compat 产物、`ie=9` 以上跑 modern 产物。家族定义见 `tests/lib/local-browsers.js`（扫描 `D:\App\Browser` 下的安装）。执行策略：同一家族串行（runQueue），不同家族并行（Promise.allSettled）。
+浏览器范围语法：逗号分隔，`family` / `family=V`（精确）/ `family=A~B`（区间，整数边界按主版本 A~B 闭区间；边界带小数时精确到完整版本号，如 `firefox=3.5~3.6`）/ `family=A~`（下界）/ `family=~B`（上界）/ `!family` 排除。匹配名只有 **chrome / firefox / opera / safari / ie**。`ie` 各版本启动方式见 `tests/lib/local-browsers.js`（IE6~10 用独立 exe，IE11 用系统 iexplore，IE5 用 mshta）；`ie=8` 及以下跑 compat 产物、`ie=9` 以上跑 modern 产物。家族定义见 `tests/lib/local-browsers.js`（扫描 `D:\App\Browser` 下的安装）。执行策略：同一家族串行（runQueue），不同家族并行（Promise.allSettled）。
 
 流程：rollup 构建四套产物（compat / legacy / modern / es2015，**内存字符串，全程不落盘**）→ local-test-runner 起服务器，通过插件钩子提供虚拟资源：`loadHtml` 产生测试页（IE 条件注释 + onmouseenter 检测分流 legacy/modern + type=module 分流 es2015），`configureServer` 拦截四套产物 js 请求直接返回内存内容（QUnit 插件注入结果上报脚本，含失败断言明细）→ 逐浏览器运行并回收结果 → 关服务器 → 有失败则打印明细并退出码 1。
 
