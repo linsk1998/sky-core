@@ -100,7 +100,7 @@ function pageHtml() {
 		'\t<!--[if lt IE 9]><script src="./compat.js"></script><![endif]-->',
 		'\t<!--[if gte IE 9]><!-->',
 		'\t<script nomodule>',
-		'\tif(document.onmouseenter) {',
+		'\tif("onmouseenter" in self) {',
 		'\t\tdocument.write(\'<script src="./modern.js"><\\/script>\');',
 		'\t} else {',
 		'\t\tdocument.write(\'<script src="./legacy.js"><\\/script>\');',

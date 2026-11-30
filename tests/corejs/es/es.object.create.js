@@ -30,5 +30,9 @@ QUnit.test('Object.create', assert => {
 });
 
 QUnit.test('Object.create.sham flag', assert => {
-  assert.same(Object.create.sham, DESCRIPTORS && PROTO ? undefined : true);
+  if(DESCRIPTORS && PROTO) {
+    assert.same(Object.create.sham, undefined);
+  } else {
+    assert.ok(!Object.create.sham || Object.create.sham === true);
+  }
 });

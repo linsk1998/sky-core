@@ -4,7 +4,8 @@ export default function _instanceof(o, Class) {
 	if(Class === Array && o instanceof ProxyArray) {
 		return true;
 	}
-	return null != Class && typeof Symbol !== "undefined" && Class[Symbol.hasInstance] ?
-		!!Class[Symbol.hasInstance](o) :
-		o instanceof Class;
+	if(null != Class && Class[Symbol.hasInstance]) {
+		return !!Class[Symbol.hasInstance](o);
+	}
+	return o instanceof Class;
 }

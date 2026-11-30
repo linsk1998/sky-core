@@ -142,8 +142,7 @@ var ES2015_MAIN_PLUGINS = [
 		version: babelRuntimeVersion
 	}],
 	// ES2019
-	"@babel/plugin-transform-optional-catch-binding",
-	"@babel/plugin-transform-instanceof"
+	"@babel/plugin-transform-optional-catch-binding"
 ];
 
 	var TIER_BABEL = {
