@@ -4,8 +4,14 @@ var fs = require("fs");
 var path = require("path");
 var rollup = require("rollup");
 var createConfigs = require("../corejs/createConfigs");
+var createSkyPlugin = require("../../createRollupPlugin");
+var nodeResolve = require("@rollup/plugin-node-resolve");
+var importPlugin = require("rollup-plugin-import");
 
-/** 虚拟入口：entry 只存在于内存中，相对导入按它所在的目录解析 */
+/**
+ * rollup-plugin-polyfill-inject 的虚拟入口：entry 只存在于内存中，
+ * 相对导入按 entry 所在目录解析。
+ */
 function virtualEntryPlugin(entryId, code) {
 	return {
 		name: "sky-virtual-entry",
@@ -47,24 +53,23 @@ function entryIdFor(root, tier) {
 async function buildNodeBundle(files) {
 	var root = process.cwd();
 	var entryId = path.join(root, "tests", "corejs", "local", "entry-node.js");
-	var config = createConfigs.createConfig("modern", {
-		entry: entryId,
-		babel: false,
-		plugins: [virtualEntryPlugin(entryId, createEntryCode(root, files, entryId))]
+	var plugins = [
+		virtualEntryPlugin(entryId, createEntryCode(root, files, entryId)),
+		createSkyPlugin(),  // 无 tier：sky-core/<path> 直查基目录
+		nodeResolve(),
+		importPlugin({
+			libraryName: "sky-core",
+			libraryDirectory: "utils"
+		}),
+		...require("../impl-inject")
+	];
+	var bundle = await rollup.rollup({
+		input: entryId,
+		treeshake: false,
+		plugins: plugins
 	});
-	// 替换 conditional-modern 为 impl-inject（纯算法不需要 tier 劫持）
-	var injectIndex = config.inputOptions.plugins.findIndex(function(p) {
-		return p && p.name === "polyfill-inject";
-	});
-	if(injectIndex >= 0) {
-		config.inputOptions.plugins.splice.apply(
-			config.inputOptions.plugins,
-			[injectIndex, 1].concat(require("../impl-inject"))
-		);
-	}
-	var bundle = await rollup.rollup(config.inputOptions);
 	try {
-		var generated = await bundle.generate(config.outputOptions);
+		var generated = await bundle.generate({ strict: false, format: 'iife' });
 		return generated.output[0].code;
 	} finally {
 		if(bundle.close) { await bundle.close(); }
@@ -74,7 +79,7 @@ async function buildNodeBundle(files) {
 /**
  * 本机浏览器测试构建：只产内存字符串（{ compat, legacy, modern, es2015 }），
  * 不写任何文件；由 local-test-runner 插件的 loadHtml / configureServer
- * 直接对外服务。插件链（含 babel）与 npm run test:corejs 完全相同。
+ * 直接对外服务。插件链（含 babel）与 npm run build:corejs-test 完全相同。
  */
 async function buildLocalBundlesInMemory(tiers, files) {
 	var root = process.cwd();

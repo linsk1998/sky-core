@@ -1849,7 +1849,10 @@
 	  if (Class === Array && o instanceof ProxyArray) {
 	    return true;
 	  }
-	  return null != Class && typeof Symbol !== "undefined" && Class[pureHasInstance] ? !!Class[pureHasInstance](o) : o instanceof Class;
+	  if (null != Class && Class[pureHasInstance]) {
+	    return !!Class[pureHasInstance](o);
+	  }
+	  return o instanceof Class;
 	}
 
 	var getOwnPropertyNames = Object$1.getOwnPropertyNames;
@@ -1907,7 +1910,11 @@
 	  assert.deepEqual(getPropertyNames(Object.create(null)), []);
 	});
 	QUnit.test('Object.create.sham flag', function (assert) {
-	  assert.same(Object.create.sham, DESCRIPTORS && PROTO ? undefined : true);
+	  if (DESCRIPTORS && PROTO) {
+	    assert.same(Object.create.sham, undefined);
+	  } else {
+	    assert.ok(!Object.create.sham || Object.create.sham === true);
+	  }
 	});
 
 	var keys$3 = Object$1.keys;

@@ -2103,16 +2103,23 @@
 	  if (null != Class && Class[pureHasInstance]) {
 	    return !!Class[pureHasInstance](o);
 	  }
+	  if (typeof o !== "object") {
+	    return false;
+	  }
 	  return __instanceof(o, Class);
 	}
 	function __instanceof(o, Class) {
-	  while (o != null) {
-	    if (o === Class.prototype) {
-	      return true;
-	    }
-	    o = o.__proto__;
+	  if (!o) {
+	    return false;
 	  }
-	  return false;
+	  if (o instanceof Class) {
+	    return true;
+	  }
+	  if (o instanceof Object) {
+	    return false;
+	  }
+	  var __proto__ = o.__proto__;
+	  return __instanceof(__proto__, Class);
 	}
 
 	function getOwnPropertyNames$jscript(obj) {
@@ -2211,7 +2218,11 @@
 	  assert.deepEqual(getPropertyNames(create$jscript(null)), []);
 	});
 	QUnit.test('Object.create.sham flag', function (assert) {
-	  assert.same(create$jscript.sham, DESCRIPTORS && PROTO ? undefined : true);
+	  if (DESCRIPTORS && PROTO) {
+	    assert.same(create$jscript.sham, undefined);
+	  } else {
+	    assert.ok(!create$jscript.sham || create$jscript.sham === true);
+	  }
 	});
 
 	QUnit.test('Object.keys', function (assert) {

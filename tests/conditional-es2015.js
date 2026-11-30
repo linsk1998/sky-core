@@ -1,5 +1,6 @@
 const polyfill = require("rollup-plugin-polyfill-inject");
-
+const { babel } = require("@rollup/plugin-babel");
+const babelRuntimeVersion = require("@babel/runtime/package.json").version;
 module.exports = [
 	polyfill({
 		polluting: {
@@ -152,4 +153,25 @@ module.exports = [
 			"polyfill-*/**/*"
 		]
 	}),
+	babel({
+		babelHelpers: 'runtime',
+		babelrc: false,
+		compact: false,
+		plugins: [
+	["@babel/plugin-transform-runtime", {
+		absoluteRuntime: false,
+		corejs: false,
+		helpers: true,
+		regenerator: true,
+		useESModules: true,
+		version: babelRuntimeVersion
+	}],
+	// ES2019
+	"@babel/plugin-transform-optional-catch-binding"
+		],
+		include: [
+			"tests/corejs/**/*",
+			"tests/mdn/**/*"
+		]
+	})
 ];

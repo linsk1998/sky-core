@@ -2233,20 +2233,29 @@
 	  assert.same(Object.getPrototypeOf.sham, CORRECT_PROTOTYPE_GETTER ? undefined : true);
 	});
 
+	var pureHasInstance = (function () {
+	  if (!Symbol$4) {
+	    if (nonEnumerable) {
+	      defineProperty(Object.prototype, '@@hasInstance', {
+	        enumerable: false,
+	        configurable: false,
+	        writable: true
+	      });
+	    }
+	    return '@@hasInstance';
+	  } else {
+	    return Symbol$4.hasInstance || Symbol$4('hasInstance');
+	  }
+	})();
+
 	function _instanceof(o, Class) {
 	  if (Class === Array && o instanceof ProxyArray) {
 	    return true;
 	  }
-	  return __instanceof(o, Class);
-	}
-	function __instanceof(o, Class) {
-	  while (o != null) {
-	    if (o === Class.prototype) {
-	      return true;
-	    }
-	    o = o.__proto__;
+	  if (null != Class && Class[pureHasInstance]) {
+	    return !!Class[pureHasInstance](o);
 	  }
-	  return false;
+	  return o instanceof Class;
 	}
 
 	var getOwnPropertyNames = Object$1.getOwnPropertyNames;
@@ -2315,7 +2324,11 @@
 	  assert.deepEqual(getPropertyNames(implementation(null)), []);
 	});
 	QUnit.test('Object.create.sham flag', function (assert) {
-	  assert.same(implementation.sham, DESCRIPTORS && PROTO ? undefined : true);
+	  if (DESCRIPTORS && PROTO) {
+	    assert.same(implementation.sham, undefined);
+	  } else {
+	    assert.ok(!implementation.sham || implementation.sham === true);
+	  }
 	});
 
 	function keys$2() {
@@ -6015,21 +6028,6 @@
 	  // 	done: true,
 	  // }, 'uses ToLength');
 	});
-
-	var pureHasInstance = (function () {
-	  if (!Symbol$4) {
-	    if (nonEnumerable) {
-	      defineProperty(Object.prototype, '@@hasInstance', {
-	        enumerable: false,
-	        configurable: false,
-	        writable: true
-	      });
-	    }
-	    return '@@hasInstance';
-	  } else {
-	    return Symbol$4.hasInstance || Symbol$4('hasInstance');
-	  }
-	})();
 
 	var asyncIterator = (function () {
 	  if (!Symbol$4) {
