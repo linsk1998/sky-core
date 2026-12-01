@@ -1,6 +1,5 @@
 // 移植自 core-js tests/unit-pure/es.math.sum-precise.js（MIT）
 import sumPrecise from "sky-core/pure/Math/sumPrecise";
-import getIterator from "sky-core/pure/getIterator";
 import setPrototypeOf from "sky-core/pure/Object/setPrototypeOf";
 import ITERATOR from "sky-core/pure/Symbol/iterator";
 import { createIterable } from '../helpers/helpers';
@@ -77,12 +76,12 @@ QUnit.test('Math.sumPrecise', assert => {
   assert.same(sumPrecise([-1, -HALF_ULP, Number.MIN_VALUE]), -1, 'just above the negative tie');
   assert.same(sumPrecise([-1, -HALF_ULP, -Number.MIN_VALUE]), -1 - ULP, 'just below the negative tie');
 
-  const customIterator = () => getIterator(createIterable([100, 200, 300]));
+  const customIterator = () => createIterable([100, 200, 300])[ITERATOR]();
 
   // https://issues.chromium.org/issues/500536164
   if (PROTO) {
     const array = [10, 20, 30];
-    const iterator = getIterator([10, 20, 30]);
+    const iterator = [10, 20, 30][ITERATOR]();
     const prototype = {
       [ITERATOR]() { return this; },
       next() { return { done: true }; },
@@ -94,11 +93,11 @@ QUnit.test('Math.sumPrecise', assert => {
     assert.same(sumPrecise(setPrototypeOf([10, 20, 30], {
       [ITERATOR]: customIterator,
     })), 600, 'array prototype supplies a custom iterator');
-    assert.same(sumPrecise(setPrototypeOf(getIterator([10, 20, 30]), {
+    assert.same(sumPrecise(setPrototypeOf([10, 20, 30][ITERATOR](), {
       [ITERATOR]() { return this; },
       next: customIterator().next,
     })), 600, 'array iterator prototype supplies a custom next');
-    assert.throws(() => sumPrecise(setPrototypeOf(getIterator([10, 20, 30]), {
+    assert.throws(() => sumPrecise(setPrototypeOf([10, 20, 30][ITERATOR](), {
       [ITERATOR]() { return this; },
     })), TypeError, 'array iterator without next');
   }
@@ -106,7 +105,7 @@ QUnit.test('Math.sumPrecise', assert => {
   const array = [10, 20, 30];
   array[ITERATOR] = customIterator;
   assert.same(sumPrecise(array), 600, 'array supplies its own iterator');
-  const iterator = getIterator([10, 20, 30]);
+  const iterator = [10, 20, 30][ITERATOR]();
   iterator.next = customIterator().next;
   assert.same(sumPrecise(iterator), 600, 'array iterator supplies its own next');
 });
