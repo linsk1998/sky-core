@@ -1,21 +1,16 @@
-export function entries() {
-	var array = this;
-	var index = 0;
+import { ArrayIterator } from "./ArrayIterator";
+
+function entriesNext() {
+	var value;
+	var done = this.array.length <= this.index;
+	if(!done) {
+		value = [this.index, this.array[this.index]];
+		this.index++;
+	}
 	return {
-		next: function() {
-			var value;
-			var done = array.length <= index;
-			if(!done) {
-				value = [index, array[index]];
-				index++;
-			}
-			return {
-				done: done, value: value
-			};
-		},
-		'@@iterator': function() {
-			return this;
-		},
-		'@@toStringTag': 'Array Iterator'
+		done: done, value: value
 	};
+}
+export function entries() {
+	return new ArrayIterator(this, entriesNext);
 }

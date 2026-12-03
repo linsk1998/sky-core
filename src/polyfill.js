@@ -105,6 +105,10 @@ import "sky-core/polyfill/WeakMap";
 /* IE11+ Chrome36 Firefox34+ Safari9+ */
 import "sky-core/polyfill/WeakSet";
 
+/* Chrome122+ Firefox131+ Safari18+ */
+/* Iterator 需在 Map/Set/@@iterator 等依赖迭代器的 polyfill 之前安装 */
+import "sky-core/polyfill/Iterator";
+
 /* IE11+ Chrome38 Firefox13+ Safari8+ */
 import "sky-core/polyfill/Map";
 /* IE11+ Chrome38 Firefox13+ Safari8+ */

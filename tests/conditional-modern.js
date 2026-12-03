@@ -180,6 +180,8 @@ module.exports = [
 			".isSupersetOf": "sky-core/polyfill/Set/prototype/isSupersetOf",
 			".isDisjointFrom": "sky-core/polyfill/Set/prototype/isDisjointFrom",
 			"Array.fromAsync": "sky-core/polyfill/Array/fromAsync",
+			/* Chrome122+ Firefox131+ Safari18+ */
+			"Iterator": "sky-core/polyfill/Iterator",
 			// ES2026
 			/* Chrome134+ Firefox138+ Safari18.4+ */
 			"Error.isError": "sky-core/polyfill/Error/isError",

@@ -11,16 +11,21 @@
  * 目前 Math.sumPrecise 的测试仍用显式 import（sky-core/pure/...），
  * 后续新功能建议改为裸名引用 + 在此登记。
  */
-const polyfill = require("rollup-plugin-polyfill-inject");
+	const polyfill = require("rollup-plugin-polyfill-inject");
 
-module.exports = [
-	polyfill({
-		pure: {
-			// ES2025 Math.sumPrecise（ES2027 规范）
-			// node 22 尚无原生实现，pure/Math/sumPrecise 已回退到 impl
-			// 如需强制测 impl（绕过 pure 的 native||impl 回退），取消注释：
-			// "Math.sumPrecise": "sky-core/impl/Math/sumPrecise",
-		},
+	module.exports = [
+		polyfill({
+			polluting: {
+				// 手写迭代器（经 enumIterableHelper 依赖链）以 Iterator.prototype 为原型，
+				// 副作用安装 window.Iterator 后裸名引用取全局
+				"Iterator": "sky-core/polyfill/Iterator",
+			},
+			pure: {
+				// ES2025 Math.sumPrecise（ES2027 规范）
+				// node 22 尚无原生实现，pure/Math/sumPrecise 已回退到 impl
+				// 如需强制测 impl（绕过 pure 的 native||impl 回退），取消注释：
+				// "Math.sumPrecise": "sky-core/impl/Math/sumPrecise",
+			},
 		exclude: [
 			"tests/corejs/helpers/*",
 			"native/**/*",

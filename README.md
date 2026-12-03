@@ -361,4 +361,5 @@ defineProperty无法polyfill，因此不允许在业务代码中使用defineProp
 | Set.prototype.isSubsetOf          | polyfill     | 原型链功能             |
 | Set.prototype.isSupersetOf        | polyfill     | 原型链功能             |
 | Set.prototype.isDisjointFrom      | polyfill     | 原型链功能             |
+| Iterator                          | polyfill     | 修复原生功能           |
 | Error.isError                     | polyfill     | 功能完全               |

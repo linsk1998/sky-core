@@ -1,5 +1,5 @@
 import { Set as GSet } from "../../native/Set";
-import { toES6Iterator } from "../../utils-modern/toES6Iterator";
+import { toES6Iterator } from "../Iterator/toES6Iterator";
 import { fix_Set$arg } from "./fix_Set$arg";
 import { fixChain } from "./fixChain";
 import { fixN0 } from "./fixN0";

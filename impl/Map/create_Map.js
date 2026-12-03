@@ -154,65 +154,64 @@ export function forEach(callbackfn) {
 	}
 };
 
-function createIterable(that, getValue) {
-	var done = false;
-	var current;
-	var it = {
-		next: function() {
-			var value;
-			if(done) {
-				return { done: done, value: value };
-			}
-			if(!current) {
-				current = that.head;
-			} else {
-				var next = current.next;
-				if(current.exist || next && next.exist) {
-					current = next;
-				} else {
-					while(true) {
-						current = current.prev;
-						if(current) {
-							if(current.exist) {
-								current = current.next;
-								break;
-							}
-						} else {
-							current = that.head;
-							break;
-						}
+function MapIterator(that, getValue) {
+	this.that = that;
+	this.getValue = getValue;
+	this.current = null;
+	this.done = false;
+}
+MapIterator.prototype = Object.create(Iterator.prototype);
+MapIterator.prototype.next = function() {
+	var value;
+	if(this.done) {
+		return { done: true, value: undefined };
+	}
+	if(!this.current) {
+		this.current = this.that.head;
+	} else {
+		var next = this.current.next;
+		if(this.current.exist || next && next.exist) {
+			this.current = next;
+		} else {
+			while(true) {
+				this.current = this.current.prev;
+				if(this.current) {
+					if(this.current.exist) {
+						this.current = this.current.next;
+						break;
 					}
+				} else {
+					this.current = this.that.head;
+					break;
 				}
 			}
-			if(current) {
-				done = false;
-				value = getValue(current);
-			} else {
-				done = true;
-			}
-			return { done: done, value: value };
 		}
-	};
-	it['@@iterator'] = function() {
-		return createIterable(that, getValue);
-	};
-	return it;
-}
+	}
+	if(this.current) {
+		this.done = false;
+		value = this.getValue(this.current);
+	} else {
+		this.done = true;
+	}
+	return { done: this.done, value: value };
+};
+MapIterator.prototype['@@toStringTag'] = 'Map Iterator';
+
 function getKeyValue(item) {
 	return [item.key, item.value];
 }
 export function entries() {
-	return createIterable(this, getKeyValue);
+	return new MapIterator(this, getKeyValue);
 };
 function getKey(item) {
 	return item.key;
 }
 export function keys() {
-	return createIterable(this, getKey);
+	return new MapIterator(this, getKey);
 };
 function getValue(item) {
 	return item.value;
 }
 export function values() {
-	return createIterable(this, getValue);
+	return new MapIterator(this, getValue);
 };

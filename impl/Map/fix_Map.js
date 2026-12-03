@@ -1,5 +1,5 @@
 import { Map as GMap } from "../../native/Map";
-import { toES6Iterator } from "../../utils-modern/toES6Iterator";
+import { toES6Iterator } from "../Iterator/toES6Iterator";
 import { fix_Map$arg } from "./fix_Map$arg";
 import { fixChain } from "./fixChain";
 import { fixN0 } from "./fixN0";
