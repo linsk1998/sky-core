@@ -1,40 +1,10 @@
 import { URL } from "../native/URL";
-import { URL as modern_URL, URLProperties, getSearchParams } from "../impl/URL/URL";
-if(!URL) {
-	Object.defineProperties(modern_URL.prototype, URLProperties);
-	window.URL = modern_URL;
-} else {
-	var url;
-	var portQuirk = false;
-	try {
-		url = new URL(location.href);
-		url.port = "";
-		portQuirk = url.port === "0";
-	} catch(e) {
-		url = null;
-	}
-	if(!url || !('href' in url) || portQuirk) {
-		modern_URL.createObjectURL = URL.createObjectURL;
-		modern_URL.revokeObjectURL = URL.revokeObjectURL;
-		Object.defineProperties(modern_URL.prototype, URLProperties);
-		window.URL = modern_URL;
-	} else {
-		if(!('origin' in url)) {
-			Object.defineProperty(URL.prototype, "origin", URLProperties.origin);
-		}
-		if(!('searchParams' in url)) {
-			Object.defineProperty(URL.prototype, "searchParams", {
-				enumerable: true, configurable: true,
-				get: getSearchParams
-			});
-		}
-		if(!('toJSON' in url)) {
-			URL.prototype.toJSON = function() {
-				return this.href;
-			};
-		}
-		if(!('toString' in url) || url.toString() != url.href) {
-			URL.prototype.toString = URL.prototype.toJSON;
-		}
-	}
+import { URL as impl_URL } from "../impl/URL/URL";
+// legacy 层没有浏览器有可用的原生 URL 构造器（FF<10 / Opera(Presto) 无全局；
+// Chrome<30 与 Safari≤6 的 webkitURL 是仅含静态方法的宿主对象；Safari 6.1
+// 构造器残缺）——不做残缺检测，必然整体安装 impl，仅转移静态方法
+if(URL) {
+	impl_URL.createObjectURL = URL.createObjectURL;
+	impl_URL.revokeObjectURL = URL.revokeObjectURL;
 }
+window.URL = impl_URL;

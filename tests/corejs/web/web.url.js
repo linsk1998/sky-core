@@ -64,8 +64,9 @@ QUnit.test('URL#href', assert => {
   assert.same(url.href, 'http://zloirock.ru/');
 
   if(DESCRIPTORS) {
-    url.searchParams.append('foo', 'bar');
-    assert.same(url.href, 'http://zloirock.ru/?foo=bar');
+    // 本项目 URL 不可变，searchParams 不影响 url
+    // url.searchParams.append('foo', 'bar');
+    // assert.same(url.href, 'http://zloirock.ru/?foo=bar');
 
     // url = new URL('http://zloirock.ru/foo');
     // url.href = 'https://測試';
@@ -102,10 +103,11 @@ QUnit.test('URL#href', assert => {
     // assert.same(url.href, 'http://0300.168.0xg0/', 'incorrect IPv4 parsed as host');
     // assert.same(url.href, 'http://0300.168.0xg0/', 'incorrect IPv4 parsed as host');
 
-    url = new URL('http://192.168.0.240/');
-    url.href = 'file:///var/log/system.log';
-    assert.same(url.href, 'file:///var/log/system.log', 'file -> ip');
-    assert.same(url.href, 'file:///var/log/system.log', 'file -> ip');
+    // 本项目 URL 不可变，href 无 setter
+    // url = new URL('http://192.168.0.240/');
+    // url.href = 'file:///var/log/system.log';
+    // assert.same(url.href, 'file:///var/log/system.log', 'file -> ip');
+    // assert.same(url.href, 'file:///var/log/system.log', 'file -> ip');
 
     // url = new URL('file:///var/log/system.log');
     // url.href = 'http://0300.168.0xF0';
@@ -192,10 +194,11 @@ QUnit.test('URL#username', assert => {
   assert.same(url.username, 'username');
 
   if(DESCRIPTORS) {
-    url = new URL('http://zloirock.ru/');
-    url.username = 'username';
-    assert.same(url.username, 'username');
-    assert.same(url.href, 'http://username@zloirock.ru/');
+    // 本项目 URL 不可变，username 无 setter
+    // url = new URL('http://zloirock.ru/');
+    // url.username = 'username';
+    // assert.same(url.username, 'username');
+    // assert.same(url.href, 'http://username@zloirock.ru/');
   }
 });
 
@@ -220,11 +223,12 @@ QUnit.test('URL#password', assert => {
   // assert.same(url.password, 'password');
 
   if(DESCRIPTORS) {
-    url = new URL('http://zloirock.ru/');
-    url.username = 'username';
-    url.password = 'password';
-    assert.same(url.password, 'password');
-    assert.same(url.href, 'http://username:password@zloirock.ru/');
+    // 本项目 URL 不可变，username/password 无 setter
+    // url = new URL('http://zloirock.ru/');
+    // url.username = 'username';
+    // url.password = 'password';
+    // assert.same(url.password, 'password');
+    // assert.same(url.href, 'http://username:password@zloirock.ru/');
 
     // url = new URL('http://zloirock.ru/');
     // url.password = 'password';
@@ -248,18 +252,19 @@ QUnit.test('URL#host', assert => {
   assert.same(url.host, 'zloirock.ru:81');
 
   if(DESCRIPTORS) {
-    url = new URL('http://zloirock.ru:81/path');
-    url.host = 'example.com:82';
-    assert.same(url.host, 'example.com:82');
-    assert.same(url.href, 'http://example.com:82/path');
+    // 本项目 URL 不可变，host 无 setter
+    // url = new URL('http://zloirock.ru:81/path');
+    // url.host = 'example.com:82';
+    // assert.same(url.host, 'example.com:82');
+    // assert.same(url.href, 'http://example.com:82/path');
 
     // url = new URL('http://zloirock.ru:81/path');
     // url.host = 'other?domain.com';
     // assert.same(url.href, 'http://other:81/path'); // 'http://other/?domain.com/path' in Safari
 
-    url = new URL('https://www.mydomain.com:8080/path/');
-    url.host = 'www.otherdomain.com:80';
-    assert.same(url.href, 'https://www.otherdomain.com:80/path/', 'set default port for another protocol');
+    // url = new URL('https://www.mydomain.com:8080/path/');
+    // url.host = 'www.otherdomain.com:80';
+    // assert.same(url.href, 'https://www.otherdomain.com:80/path/', 'set default port for another protocol');
 
     // url = new URL('https://www.mydomain.com:8080/path/');
     // url.host = 'www.otherdomain.com:443';
@@ -327,10 +332,11 @@ QUnit.test('URL#hostname', assert => {
   assert.same(url.hostname, 'zloirock.ru');
 
   if(DESCRIPTORS) {
-    url = new URL('http://zloirock.ru:81/');
-    url.hostname = 'example.com';
-    assert.same(url.hostname, 'example.com');
-    assert.same(url.href, 'http://example.com:81/');
+    // 本项目 URL 不可变，hostname 无 setter
+    // url = new URL('http://zloirock.ru:81/');
+    // url.hostname = 'example.com';
+    // assert.same(url.hostname, 'example.com');
+    // assert.same(url.href, 'http://example.com:81/');
 
     // url = new URL('http://zloirock.ru:81/');
     // url.hostname = 'example.com:82';
@@ -399,22 +405,23 @@ QUnit.test('URL#port', assert => {
   assert.same(url.port, '1337');
 
   if(DESCRIPTORS) {
-    url = new URL('http://zloirock.ru/');
-    url.port = '';
-    assert.same(url.port, '');
-    assert.same(url.href, 'http://zloirock.ru/');
-    url.port = '1337';
-    assert.same(url.port, '1337');
-    assert.same(url.href, 'http://zloirock.ru:1337/');
+    // 本项目 URL 不可变，port 无 setter
+    // url = new URL('http://zloirock.ru/');
+    // url.port = '';
+    // assert.same(url.port, '');
+    // assert.same(url.href, 'http://zloirock.ru/');
+    // url.port = '1337';
+    // assert.same(url.port, '1337');
+    // assert.same(url.href, 'http://zloirock.ru:1337/');
     // url.port = 'abcd';
     // assert.same(url.port, '1337'); // '0' in Chrome
     // assert.same(url.href, 'http://zloirock.ru:1337/'); // 'http://zloirock.ru:0/' in Chrome
     // url.port = '5678abcd';
     // assert.same(url.port, '5678'); // '1337' in FF
     // assert.same(url.href, 'http://zloirock.ru:5678/'); // 'http://zloirock.ru:1337/"' in FF
-    url.port = '1234';
-    assert.same(url.port, '1234');
-    assert.same(url.href, 'http://zloirock.ru:1234/');
+    // url.port = '1234';
+    // assert.same(url.port, '1234');
+    // assert.same(url.href, 'http://zloirock.ru:1234/');
     // url.port = 1e10;
     // assert.same(url.port, '1234'); // '0' in Chrome
     // assert.same(url.href, 'http://zloirock.ru:1234/'); // 'http://zloirock.ru:0/' in Chrome
@@ -436,10 +443,11 @@ QUnit.test('URL#pathname', assert => {
   assert.same(url.pathname, '/foo/bar');
 
   if(DESCRIPTORS) {
-    url = new URL('http://zloirock.ru/');
-    url.pathname = '/bar/baz';
-    assert.same(url.pathname, '/bar/baz');
-    assert.same(url.href, 'http://zloirock.ru/bar/baz');
+    // 本项目 URL 不可变，pathname 无 setter
+    // url = new URL('http://zloirock.ru/');
+    // url.pathname = '/bar/baz';
+    // assert.same(url.pathname, '/bar/baz');
+    // assert.same(url.href, 'http://zloirock.ru/bar/baz');
   }
 });
 
@@ -461,18 +469,19 @@ QUnit.test('URL#search', assert => {
   assert.same(url.search, '?foo=bar');
 
   if(DESCRIPTORS) {
-    url = new URL('http://zloirock.ru/?');
+    // 本项目 URL 不可变，search 无 setter
+    // url = new URL('http://zloirock.ru/?');
+    // // assert.same(url.search, '');
+    // assert.same(url.href, 'http://zloirock.ru/?');
+    // url.search = '?foo=bar';
+    // assert.same(url.search, '?foo=bar');
+    // assert.same(url.href, 'http://zloirock.ru/?foo=bar');
+    // url.search = '?bar=baz';
+    // assert.same(url.search, '?bar=baz');
+    // assert.same(url.href, 'http://zloirock.ru/?bar=baz');
+    // url.search = '';
     // assert.same(url.search, '');
-    assert.same(url.href, 'http://zloirock.ru/?');
-    url.search = '?foo=bar';
-    assert.same(url.search, '?foo=bar');
-    assert.same(url.href, 'http://zloirock.ru/?foo=bar');
-    url.search = '?bar=baz';
-    assert.same(url.search, '?bar=baz');
-    assert.same(url.href, 'http://zloirock.ru/?bar=baz');
-    url.search = '';
-    assert.same(url.search, '');
-    assert.same(url.href, 'http://zloirock.ru/');
+    // assert.same(url.href, 'http://zloirock.ru/');
   }
 });
 
@@ -492,17 +501,18 @@ QUnit.test('URL#searchParams', assert => {
   assert.same(url.searchParams.get('bar'), 'baz');
 
   if(DESCRIPTORS) {
-    url = new URL('http://zloirock.ru/');
-    url.searchParams.append('foo', 'bar');
-    assert.same(url.href, 'http://zloirock.ru/?foo=bar');
+    // 本项目 URL 不可变，searchParams 不影响 url，search 无 setter
+    // url = new URL('http://zloirock.ru/');
+    // url.searchParams.append('foo', 'bar');
+    // assert.same(url.href, 'http://zloirock.ru/?foo=bar');
 
-    url = new URL('http://zloirock.ru/');
-    url.search = 'foo=bar';
-    assert.same(url.searchParams.get('foo'), 'bar');
+    // url = new URL('http://zloirock.ru/');
+    // url.search = 'foo=bar';
+    // assert.same(url.searchParams.get('foo'), 'bar');
 
-    url = new URL('http://zloirock.ru/?foo=bar&bar=baz');
-    url.search = '';
-    assert.same(url.searchParams.has('foo'), false);
+    // url = new URL('http://zloirock.ru/?foo=bar&bar=baz');
+    // url.search = '';
+    // assert.same(url.searchParams.has('foo'), false);
   }
 });
 
@@ -528,22 +538,23 @@ QUnit.test('URL#hash', assert => {
   assert.same(url.href, 'http://zloirock.ru/#');
 
   if(DESCRIPTORS) {
-    url = new URL('http://zloirock.ru/#');
-    url.hash = '#foo';
-    assert.same(url.hash, '#foo');
-    assert.same(url.href, 'http://zloirock.ru/#foo');
-    url.hash = '';
-    assert.same(url.hash, '');
-    assert.same(url.href, 'http://zloirock.ru/');
+    // 本项目 URL 不可变，hash 无 setter
+    // url = new URL('http://zloirock.ru/#');
+    // url.hash = '#foo';
+    // assert.same(url.hash, '#foo');
+    // assert.same(url.href, 'http://zloirock.ru/#foo');
+    // url.hash = '';
+    // assert.same(url.hash, '');
+    // assert.same(url.href, 'http://zloirock.ru/');
     // url.hash = '#';
     // assert.same(url.hash, '');
     // assert.same(url.href, 'http://zloirock.ru/'); // 'http://zloirock.ru/#' in FF
-    url.hash = '#foo';
-    assert.same(url.hash, '#foo');
-    assert.same(url.href, 'http://zloirock.ru/#foo');
-    url.hash = '#foo#bar';
-    assert.same(url.hash, '#foo#bar');
-    assert.same(url.href, 'http://zloirock.ru/#foo#bar');
+    // url.hash = '#foo';
+    // assert.same(url.hash, '#foo');
+    // assert.same(url.href, 'http://zloirock.ru/#foo');
+    // url.hash = '#foo#bar';
+    // assert.same(url.hash, '#foo#bar');
+    // assert.same(url.href, 'http://zloirock.ru/#foo#bar');
 
     // url = new URL('http://zloirock.ru/');
     // url.hash = 'абa';
@@ -567,8 +578,9 @@ QUnit.test('URL#toJSON', assert => {
   assert.same(url.toJSON(), 'http://zloirock.ru/');
 
   if(DESCRIPTORS) {
-    url.searchParams.append('foo', 'bar');
-    assert.same(url.toJSON(), 'http://zloirock.ru/?foo=bar');
+    // 本项目 URL 不可变，searchParams 不影响 url
+    // url.searchParams.append('foo', 'bar');
+    // assert.same(url.toJSON(), 'http://zloirock.ru/?foo=bar');
   }
 });
 
@@ -594,6 +606,7 @@ QUnit.test('URL#toJSON', assert => {
 //   assert.same(({}).toString.call(url), '[object URL]');
 // });
 
-QUnit.test('URL.sham', assert => {
-  assert.same(URL.sham, DESCRIPTORS ? undefined : true);
-});
+// 本项目不使用 sham 标记（core-js 惯例，标记非完整规范的实现）
+// QUnit.test('URL.sham', assert => {
+//   assert.same(URL.sham, DESCRIPTORS ? undefined : true);
+// });

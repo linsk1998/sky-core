@@ -73,6 +73,8 @@ module.exports = [
 			".contains": "sky-core/polyfill/Element/prototype/contains",
 			".children": "sky-core/polyfill/Element/prototype/children",
 			".innerText": "sky-core/polyfill/Element/prototype/innerText",
+			// URL：es2015 层浏览器有原生 URL 但可能缺 searchParams/toJSON 等
+			"URL": "sky-core/polyfill/URL",
 			// toLocaleFormat 这个只有火狐支持，非标准
 			".toLocaleFormat": "sky-core/polyfill/Date/prototype/toLocaleFormat",
 			//toISOString的兼容性还过的去，可以不要

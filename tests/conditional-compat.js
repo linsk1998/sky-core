@@ -287,7 +287,7 @@ module.exports = [
 			/* Chrome134+ Firefox138+ Safari18.4+ */
 			"Error.isError": "sky-core/polyfill/Error/isError",
 
-			//URL 这个polyfil支持accessor，但不支持自动转string和JSON，需要用.href获取
+			// URL 不可变（无属性 setter），修改属性的用例不适用；需与 URLSearchParams 一同引入
 			"URL": "sky-core/polyfill/URL",
 			"URLSearchParams": "sky-core/polyfill/URLSearchParams",
 

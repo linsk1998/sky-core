@@ -383,74 +383,252 @@
 
 	definePrototype(Function, 'bind', bind);
 
-	function values$2() {
-	  var array = this;
-	  var index = 0;
-	  return {
-	    next: function () {
-	      var value;
-	      var done = array.length <= index;
-	      if (!done) {
-	        value = array[index];
-	        index++;
+	var create$1 = Object$1.create;
+
+	var accessor = !!defineProperties || __defineSetter__$1;
+
+	var keys$3 = Object$1.keys;
+
+	function keys$es3(obj) {
+	  if (obj == null) {
+	    throw new TypeError("Cannot convert undefined or null to object");
+	  }
+	  var result = [];
+	  for (var key in obj) {
+	    var prefix = key.substring(0, 2);
+	    if (prefix !== "@@" && prefix !== '__' && Object.hasOwn(obj, key)) {
+	      result.push(key);
+	    }
+	  }
+	  return result;
+	}
+
+	if (!keys$3) {
+	  Object.keys = keys$es3;
+	}
+
+	function defineProperties$ff(obj, properties) {
+	  var ownKeys = Object.keys(properties);
+	  var len = ownKeys.length;
+	  for (var i = 0; i < len; i++) {
+	    var key = ownKeys[i];
+	    defineProperty$ff(obj, key, properties[key]);
+	  }
+	  return obj;
+	}
+	;
+
+	function isNotSymbolKey(key) {
+	  return key.substring(0, 2) !== "@@";
+	}
+
+	// 无 defineProperties 的环境（如 Chrome 4）符号模拟退化为裸字符串键，
+	// defineProperties 遍历时会把 @@ 前缀的符号键当普通属性名处理。
+	// 按库约定（@@ 开头表示 Symbol，枚举类函数中跳过）过滤后再交给底层实现。
+	function fix_defineProperties(impl) {
+	  return function () {
+	    function defineProperties(obj, properties) {
+	      var filtered = {};
+	      for (var key in properties) {
+	        if (isNotSymbolKey(key) && Object.hasOwn(properties, key)) {
+	          filtered[key] = properties[key];
+	        }
 	      }
-	      return {
-	        done: done,
-	        value: value
-	      };
-	    },
-	    '@@iterator': function () {
-	      return this;
-	    },
-	    '@@toStringTag': 'Array Iterator'
+	      return impl(obj, filtered);
+	    }
+	    return defineProperties;
+	  }();
+	}
+
+	function defineProperties$v8(obj, properties) {
+	  var ownKeys = Object.keys(properties);
+	  var len = ownKeys.length;
+	  for (var i = 0; i < len; i++) {
+	    var key = ownKeys[i];
+	    defineProperty$v8(obj, key, properties[key]);
+	  }
+	  return obj;
+	}
+	;
+
+	function defineProperties$es3(obj, properties) {
+	  var ownKeys = Object.keys(properties);
+	  var len = ownKeys.length;
+	  for (var i = 0; i < len; i++) {
+	    var key = ownKeys[i];
+	    defineProperty$es3(obj, key, properties[key]);
+	  }
+	  return obj;
+	}
+	;
+	defineProperties$es3.sham = true;
+
+	var pureDefineProperties = defineProperties ? hasV8DefineBug ? defineProperties$v8 : defineProperties : __defineSetter__$1 ? fix_defineProperties(defineProperties$ff) : fix_defineProperties(defineProperties$es3);
+
+	if (defineProperties) {
+	  if (hasV8DefineBug) {
+	    Object$1.defineProperties = defineProperties$v8;
+	  }
+	} else {
+	  Object$1.defineProperties = fix_defineProperties(defineProperties$ff);
+	}
+
+	function create$ff(proto, properties) {
+	  var o = {};
+	  o.__proto__ = proto;
+	  if (properties) {
+	    pureDefineProperties(o, properties);
+	  }
+	  return o;
+	}
+
+	function create$o(proto, properties) {
+	  var o = {};
+	  if (proto === null) {
+	    o.__proto__ = getNullProto$1();
+	  } else {
+	    o.__proto__ = proto;
+	  }
+	  if (properties) {
+	    pureDefineProperties(o, properties);
+	  }
+	  return o;
+	}
+
+	function F() {/* empty */}
+	function create$es3(proto, properties) {
+	  var o;
+	  if (proto !== null) {
+	    F.prototype = proto;
+	    o = new F();
+	    F.prototype = null;
+	  } else {
+	    F.prototype = getNullProto$1();
+	    o = new F();
+	    F.prototype = null;
+	  }
+	  if (properties) {
+	    pureDefineProperties(o, properties);
+	  }
+	  return o;
+	}
+	create$es3.sham = true;
+
+	var implementation = create$1 || (proto$1 ? canProtoNull ? create$ff : create$o : create$es3);
+	if (!create$1 && (!proto$1 || !accessor)) {
+	  implementation.sham = true;
+	}
+
+	if (!getPrototypeOf$2) {
+	  if (proto$1) {
+	    if (canProtoNull) {
+	      Object$1.getPrototypeOf = getPrototypeOf$ff;
+	    } else {
+	      Object$1.getPrototypeOf = getPrototypeOf$o;
+	    }
+	  } else {
+	    Object$1.getPrototypeOf = getPrototypeOf$es3;
+	  }
+	}
+
+	// JS 创建的 Iterator 构造器：没有原生迭代器体系可挂接时的基底
+	// prototype 上只放 @@iterator（返回 this），next 等迭代方法后续追加
+	// Iterator 是抽象基类：直接调用和 new 都抛 TypeError（无法识别 new.target，
+	// 用两条 this 检查模拟规范——this 不是实例→直接调用；this 的原型就是
+	// Iterator.prototype→直接 new。子类 super() 时 this 的原型是子类.prototype，放行）
+	var Iterator$1 = function () {
+	  function Iterator() {
+	    if (!(this instanceof Iterator)) {
+	      throw new TypeError("Constructor Iterator requires 'new'");
+	    }
+	    if (Object.getPrototypeOf(this) === Iterator.prototype) {
+	      throw new TypeError('Abstract class Iterator not directly constructable');
+	    }
+	  }
+	  return Iterator;
+	}();
+	Iterator$1.prototype[iterator$1] = function () {
+	  return this;
+	};
+	Iterator$1.prototype.constructor = Iterator$1;
+
+	// legacy（Firefox<10 Chrome<30 Safari<7 Opera<17）没有任何原生迭代器入口
+	// （实测 Chrome4-37、Presto、FF<17 均无标准 @@ 键），setupIterarorPrototype
+	// 无可挂接，直接暴露 impl 的 Iterator
+	window.Iterator = Iterator$1;
+
+	var ArrayIterator = function () {
+	  function ArrayIterator(array, next) {
+	    this.array = array;
+	    this.index = 0;
+	    this.next = next;
+	  }
+	  return ArrayIterator;
+	}();
+	ArrayIterator.prototype = implementation(Iterator.prototype);
+	ArrayIterator.prototype['@@toStringTag'] = 'Array Iterator';
+
+	function valuesNext() {
+	  var value;
+	  var done = this.array.length <= this.index;
+	  if (!done) {
+	    value = this.array[this.index];
+	    this.index++;
+	  }
+	  return {
+	    done: done,
+	    value: value
 	  };
+	}
+	function values$2() {
+	  return new ArrayIterator(this, valuesNext);
 	}
 
 	if (!Array.prototype[iterator$1]) {
 	  Array.prototype[iterator$1] = values$2;
 	}
 
-	function iterator() {
-	  var p = 0;
-	  var string = this;
-	  var size = this.length;
-	  return {
-	    next: function () {
-	      var value;
-	      var done = p >= string.length;
-	      if (!done) {
-	        value = string.charAt(p);
-	        var first = value.charCodeAt(0);
-	        if (
-	        // 检查是否开始 surrogate pair
-	        first >= 0xD800 && first <= 0xDBFF &&
-	        // high surrogate
-	        size > p + 1 // 下一个编码单元
-	        ) {
-	          var second = string.charCodeAt(p + 1);
-	          if (second >= 0xDC00 && second <= 0xDFFF) {
-	            // low surrogate
-	            value = string.substr(p, 2);
-	            p++;
-	          }
-	        }
-	        p++;
+	function StringIterator(string) {
+	  this.string = string;
+	  this.index = 0;
+	}
+	StringIterator.prototype = implementation(Iterator.prototype);
+	StringIterator.prototype.next = function () {
+	  var value;
+	  var done = this.index >= this.string.length;
+	  if (!done) {
+	    value = this.string.charAt(this.index);
+	    var first = value.charCodeAt(0);
+	    if (
+	    // 检查是否开始 surrogate pair
+	    first >= 0xD800 && first <= 0xDBFF &&
+	    // high surrogate
+	    this.string.length > this.index + 1 // 下一个编码单元
+	    ) {
+	      var second = this.string.charCodeAt(this.index + 1);
+	      if (second >= 0xDC00 && second <= 0xDFFF) {
+	        // low surrogate
+	        value = this.string.substr(this.index, 2);
+	        this.index++;
 	      }
-	      return {
-	        value: value,
-	        done: done
-	      };
-	    },
-	    '@@iterator': function () {
-	      return this;
 	    }
+	    this.index++;
+	  }
+	  return {
+	    value: value,
+	    done: done
 	  };
+	};
+	StringIterator.prototype['@@toStringTag'] = 'String Iterator';
+	function iterator() {
+	  return new StringIterator(this);
 	}
 
 	function ES6Iterator(it, transform) {
 	  this.iterator = it;
 	  this.transform = transform;
 	}
+	ES6Iterator.prototype = implementation(Iterator.prototype);
 	ES6Iterator.prototype.next = function () {
 	  var r = {};
 	  try {
@@ -465,10 +643,6 @@
 	    r.value = this.transform(r.value);
 	  }
 	  return r;
-	};
-	//使用ff版iterator必然不支持Symbol，因此不使用Symbol.iterator，避免产生依赖
-	ES6Iterator.prototype['@@iterator'] = function () {
-	  return this;
 	};
 	function toES6Iterator(it, transform) {
 	  return new ES6Iterator(it, transform);
@@ -564,8 +738,6 @@
 	} else {
 	  Array$1.isArray = isArray;
 	}
-
-	var accessor = !!defineProperties || __defineSetter__$1;
 
 	if (accessor) {
 	  if (!('name' in Function.prototype)) {
@@ -773,7 +945,7 @@
 	  if (methods) for (var key in methods) iterator[key] = methods[key];
 	  return iterator;
 	}
-	function createIterable$1(elements, methods) {
+	function createIterable(elements, methods) {
 	  var _iterable;
 	  var iterable = (_iterable = {
 	    called: false,
@@ -2049,152 +2221,6 @@
 	  }
 	});
 
-	var create$1 = Object$1.create;
-
-	var keys$3 = Object$1.keys;
-
-	function keys$es3(obj) {
-	  if (obj == null) {
-	    throw new TypeError("Cannot convert undefined or null to object");
-	  }
-	  var result = [];
-	  for (var key in obj) {
-	    var prefix = key.substring(0, 2);
-	    if (prefix !== "@@" && prefix !== '__' && Object.hasOwn(obj, key)) {
-	      result.push(key);
-	    }
-	  }
-	  return result;
-	}
-
-	if (!keys$3) {
-	  Object.keys = keys$es3;
-	}
-
-	function defineProperties$ff(obj, properties) {
-	  var ownKeys = Object.keys(properties);
-	  var len = ownKeys.length;
-	  for (var i = 0; i < len; i++) {
-	    var key = ownKeys[i];
-	    defineProperty$ff(obj, key, properties[key]);
-	  }
-	  return obj;
-	}
-	;
-
-	function isNotSymbolKey(key) {
-	  return key.substring(0, 2) !== "@@";
-	}
-
-	// 无 defineProperties 的环境（如 Chrome 4）符号模拟退化为裸字符串键，
-	// defineProperties 遍历时会把 @@ 前缀的符号键当普通属性名处理。
-	// 按库约定（@@ 开头表示 Symbol，枚举类函数中跳过）过滤后再交给底层实现。
-	function fix_defineProperties(impl) {
-	  return function () {
-	    function defineProperties(obj, properties) {
-	      var filtered = {};
-	      for (var key in properties) {
-	        if (isNotSymbolKey(key) && Object.hasOwn(properties, key)) {
-	          filtered[key] = properties[key];
-	        }
-	      }
-	      return impl(obj, filtered);
-	    }
-	    return defineProperties;
-	  }();
-	}
-
-	function defineProperties$v8(obj, properties) {
-	  var ownKeys = Object.keys(properties);
-	  var len = ownKeys.length;
-	  for (var i = 0; i < len; i++) {
-	    var key = ownKeys[i];
-	    defineProperty$v8(obj, key, properties[key]);
-	  }
-	  return obj;
-	}
-	;
-
-	function defineProperties$es3(obj, properties) {
-	  var ownKeys = Object.keys(properties);
-	  var len = ownKeys.length;
-	  for (var i = 0; i < len; i++) {
-	    var key = ownKeys[i];
-	    defineProperty$es3(obj, key, properties[key]);
-	  }
-	  return obj;
-	}
-	;
-	defineProperties$es3.sham = true;
-
-	var pureDefineProperties = defineProperties ? hasV8DefineBug ? defineProperties$v8 : defineProperties : __defineSetter__$1 ? fix_defineProperties(defineProperties$ff) : fix_defineProperties(defineProperties$es3);
-
-	if (defineProperties) {
-	  if (hasV8DefineBug) {
-	    Object$1.defineProperties = defineProperties$v8;
-	  }
-	} else {
-	  Object$1.defineProperties = fix_defineProperties(defineProperties$ff);
-	}
-
-	function create$ff(proto, properties) {
-	  var o = {};
-	  o.__proto__ = proto;
-	  if (properties) {
-	    pureDefineProperties(o, properties);
-	  }
-	  return o;
-	}
-
-	function create$o(proto, properties) {
-	  var o = {};
-	  if (proto === null) {
-	    o.__proto__ = getNullProto$1();
-	  } else {
-	    o.__proto__ = proto;
-	  }
-	  if (properties) {
-	    pureDefineProperties(o, properties);
-	  }
-	  return o;
-	}
-
-	function F() {/* empty */}
-	function create$es3(proto, properties) {
-	  var o;
-	  if (proto !== null) {
-	    F.prototype = proto;
-	    o = new F();
-	    F.prototype = null;
-	  } else {
-	    F.prototype = getNullProto$1();
-	    o = new F();
-	    F.prototype = null;
-	  }
-	  if (properties) {
-	    pureDefineProperties(o, properties);
-	  }
-	  return o;
-	}
-	create$es3.sham = true;
-
-	var implementation = create$1 || (proto$1 ? canProtoNull ? create$ff : create$o : create$es3);
-	if (!create$1 && (!proto$1 || !accessor)) {
-	  implementation.sham = true;
-	}
-
-	if (!getPrototypeOf$2) {
-	  if (proto$1) {
-	    if (canProtoNull) {
-	      Object$1.getPrototypeOf = getPrototypeOf$ff;
-	    } else {
-	      Object$1.getPrototypeOf = getPrototypeOf$o;
-	    }
-	  } else {
-	    Object$1.getPrototypeOf = getPrototypeOf$es3;
-	  }
-	}
-
 	QUnit.test('Object.getPrototypeOf', function (assert) {
 	  assert.isFunction(Object.getPrototypeOf);
 	  assert.arity(Object.getPrototypeOf, 1);
@@ -2331,30 +2357,29 @@
 	  }
 	});
 
-	function keys$2() {
-	  var array = this;
-	  var index = 0;
+	function keysNext() {
+	  var value;
+	  var done = this.array.length <= this.index;
+	  if (!done) {
+	    value = this.index;
+	    this.index++;
+	  }
 	  return {
-	    next: function () {
-	      var value;
-	      var done = array.length <= index;
-	      if (!done) {
-	        value = index;
-	        index++;
-	      }
-	      return {
-	        done: done,
-	        value: value
-	      };
-	    },
-	    '@@iterator': function () {
-	      return this;
-	    },
-	    '@@toStringTag': 'Array Iterator'
+	    done: done,
+	    value: value
 	  };
 	}
+	function keys$2() {
+	  return new ArrayIterator(this, keysNext);
+	}
 
-	definePrototype(Array, 'keys', keys$2);
+	// 无原生 Symbol 的环境里部分浏览器（如 WebKitMini 8.0）自带返回坏迭代器
+	// （原型链上没有 next）的 Array#keys，definePrototype 会保留它，故直接覆盖
+	if (Symbol$4) {
+	  definePrototype(Array, 'keys', keys$2);
+	} else {
+	  Array.prototype.keys = keys$2;
+	}
 
 	QUnit.test('Object.keys', function (assert) {
 	  assert.isFunction(Object.keys);
@@ -4221,30 +4246,29 @@
 
 	definePrototype(Array, 'values', Array.prototype[iterator$1] || values$2);
 
-	function entries$2() {
-	  var array = this;
-	  var index = 0;
+	function entriesNext() {
+	  var value;
+	  var done = this.array.length <= this.index;
+	  if (!done) {
+	    value = [this.index, this.array[this.index]];
+	    this.index++;
+	  }
 	  return {
-	    next: function () {
-	      var value;
-	      var done = array.length <= index;
-	      if (!done) {
-	        value = [index, array[index]];
-	        index++;
-	      }
-	      return {
-	        done: done,
-	        value: value
-	      };
-	    },
-	    '@@iterator': function () {
-	      return this;
-	    },
-	    '@@toStringTag': 'Array Iterator'
+	    done: done,
+	    value: value
 	  };
 	}
+	function entries$2() {
+	  return new ArrayIterator(this, entriesNext);
+	}
 
-	definePrototype(Array, 'entries', entries$2);
+	// 无原生 Symbol 的环境里部分浏览器（如 WebKitMini 8.0）自带返回坏迭代器
+	// （原型链上没有 next）的 Array#entries，definePrototype 会保留它，故直接覆盖
+	if (Symbol$4) {
+	  definePrototype(Array, 'entries', entries$2);
+	} else {
+	  Array.prototype.entries = entries$2;
+	}
 
 	var Map$1 = window.Map;
 
@@ -4625,75 +4649,73 @@
 	  }
 	}
 	;
-	function createIterable(that, getValue) {
-	  var done = false;
-	  var current;
-	  var it = {
-	    next: function () {
-	      var value;
-	      if (done) {
-	        return {
-	          done: done,
-	          value: value
-	        };
-	      }
-	      if (!current) {
-	        current = that.head;
-	      } else {
-	        var next = current.next;
-	        if (current.exist || next && next.exist) {
-	          current = next;
-	        } else {
-	          while (true) {
-	            current = current.prev;
-	            if (current) {
-	              if (current.exist) {
-	                current = current.next;
-	                break;
-	              }
-	            } else {
-	              current = that.head;
-	              break;
-	            }
+	function MapIterator(that, getValue) {
+	  this.that = that;
+	  this.getValue = getValue;
+	  this.current = null;
+	  this.done = false;
+	}
+	MapIterator.prototype = implementation(Iterator.prototype);
+	MapIterator.prototype.next = function () {
+	  var value;
+	  if (this.done) {
+	    return {
+	      done: true,
+	      value: undefined
+	    };
+	  }
+	  if (!this.current) {
+	    this.current = this.that.head;
+	  } else {
+	    var next = this.current.next;
+	    if (this.current.exist || next && next.exist) {
+	      this.current = next;
+	    } else {
+	      while (true) {
+	        this.current = this.current.prev;
+	        if (this.current) {
+	          if (this.current.exist) {
+	            this.current = this.current.next;
+	            break;
 	          }
+	        } else {
+	          this.current = this.that.head;
+	          break;
 	        }
 	      }
-	      if (current) {
-	        done = false;
-	        value = getValue(current);
-	      } else {
-	        done = true;
-	      }
-	      return {
-	        done: done,
-	        value: value
-	      };
 	    }
+	  }
+	  if (this.current) {
+	    this.done = false;
+	    value = this.getValue(this.current);
+	  } else {
+	    this.done = true;
+	  }
+	  return {
+	    done: this.done,
+	    value: value
 	  };
-	  it['@@iterator'] = function () {
-	    return createIterable(that, getValue);
-	  };
-	  return it;
-	}
+	};
+	MapIterator.prototype['@@toStringTag'] = 'Map Iterator';
 	function getKeyValue(item) {
 	  return [item.key, item.value];
 	}
 	function entries$1() {
-	  return createIterable(this, getKeyValue);
+	  return new MapIterator(this, getKeyValue);
 	}
 	;
 	function getKey(item) {
 	  return item.key;
 	}
 	function keys$1() {
-	  return createIterable(this, getKey);
+	  return new MapIterator(this, getKey);
 	}
 	;
 	function getValue(item) {
 	  return item.value;
 	}
 	function values$1() {
-	  return createIterable(this, getValue);
+	  return new MapIterator(this, getValue);
 	}
 	;
 
@@ -4731,11 +4753,11 @@
 	  assert.ok('has' in Map.prototype, 'has in Map.prototype');
 	  assert.ok('set' in Map.prototype, 'set in Map.prototype');
 	  assert.ok(_instanceof(new Map(), Map), 'new Map instanceof Map');
-	  assert.strictEqual(new Map(createIterable$1([[1, 1], [2, 2], [3, 3]])).size, 3, 'Init from iterable');
+	  assert.strictEqual(new Map(createIterable([[1, 1], [2, 2], [3, 3]])).size, 3, 'Init from iterable');
 	  assert.strictEqual(new Map([[Object.freeze({}), 1], [2, 3]]).size, 2, 'Support frozen objects');
 	  var done = false;
 	  try {
-	    new Map(createIterable$1([null, 1, 2], {
+	    new Map(createIterable([null, 1, 2], {
 	      "return": function () {
 	        return done = true;
 	      }
@@ -5450,7 +5472,7 @@
 	    result.push(val);
 	  });
 	  assert.deepEqual(result, [1, 2, 3]);
-	  assert.strictEqual(new Set(createIterable$1([1, 2, 3])).size, 3, 'Init from iterable');
+	  assert.strictEqual(new Set(createIterable([1, 2, 3])).size, 3, 'Init from iterable');
 	  assert.strictEqual(new Set([Object.freeze({}), 1]).size, 2, 'Support frozen objects');
 	  assert.strictEqual(new Set([NaN, NaN, NaN]).size, 1);
 	  assert.deepEqual(Array.from(new Set([3, 4]).add(2).add(1)), [3, 4, 2, 1]);
@@ -5461,7 +5483,7 @@
 	    throw new Error();
 	  };
 	  try {
-	    new Set(createIterable$1([null, 1, 2], {
+	    new Set(createIterable([null, 1, 2], {
 	      "return": function () {
 	        return done = true;
 	      }
@@ -7834,7 +7856,7 @@
 	      return arguments;
 	    }('1', '2', '3'),
 	    array: ['1', '2', '3'],
-	    iterable: createIterable$1(['1', '2', '3']),
+	    iterable: createIterable(['1', '2', '3']),
 	    string: '123'
 	  };
 	  for (var type in types) {
@@ -7853,7 +7875,7 @@
 	      return arguments;
 	    }(1),
 	    array: [1],
-	    iterable: createIterable$1([1]),
+	    iterable: createIterable([1]),
 	    string: '1'
 	  };
 	  var _loop = function (_type) {
@@ -7883,7 +7905,7 @@
 	  }, TypeError, 'Throws on undefined');
 	  assert.arrayEqual(from('𠮷𠮷𠮷'), ['𠮷', '𠮷', '𠮷'], 'Uses correct string iterator');
 	  var done = true;
-	  from(createIterable$1([1, 2, 3], {
+	  from(createIterable([1, 2, 3], {
 	    "return": function () {
 	      return done = false;
 	    }
@@ -7893,7 +7915,7 @@
 	  assert.ok(done, '.return #default');
 	  done = false;
 	  try {
-	    from(createIterable$1([1, 2, 3], {
+	    from(createIterable([1, 2, 3], {
 	      "return": function () {
 	        return done = true;
 	      }
@@ -7906,7 +7928,7 @@
 	    function C() {}
 	    return C;
 	  }();
-	  var instance = from.call(C, createIterable$1([1, 2]));
+	  var instance = from.call(C, createIterable([1, 2]));
 	  assert.ok(_instanceof(instance, C), 'generic, iterable case, instanceof');
 	  assert.arrayEqual(instance, [1, 2], 'generic, iterable case, elements');
 	  instance = from.call(C, {
@@ -8907,7 +8929,7 @@
 
 	  assert.ok(_instanceof(Object.fromEntries([]), Object));
 	  assert.same(Object.fromEntries([['foo', 1]]).foo, 1);
-	  assert.same(Object.fromEntries(createIterable$1([['bar', 2]])).bar, 2);
+	  assert.same(Object.fromEntries(createIterable([['bar', 2]])).bar, 2);
 	  var Unit = /*#__PURE__*/function () {
 	    function Unit(id) {
 	      this.id = id;
@@ -11018,7 +11040,7 @@
 	  assert.deepEqual(entries(groupBy([1, 2, 1], function (it) {
 	    return Math.pow(it, 2);
 	  })), [['1', [1, 1]], ['4', [2]]]);
-	  assert.deepEqual(entries(groupBy(createIterable$1([1, 2]), function (it) {
+	  assert.deepEqual(entries(groupBy(createIterable([1, 2]), function (it) {
 	    return Math.pow(it, 2);
 	  })), [['1', [1]], ['4', [2]]]);
 	  assert.deepEqual(entries(groupBy('qwe', function (it) {
@@ -11088,7 +11110,7 @@
 	  assert.deepEqual(from(groupBy([1, 2, 1], function (it) {
 	    return Math.pow(it, 2);
 	  })), [[1, [1, 1]], [4, [2]]]);
-	  assert.deepEqual(from(groupBy(createIterable$1([1, 2]), function (it) {
+	  assert.deepEqual(from(groupBy(createIterable([1, 2]), function (it) {
 	    return Math.pow(it, 2);
 	  })), [[1, [1]], [4, [2]]]);
 	  assert.deepEqual(from(groupBy('qwe', function (it) {
@@ -12412,7 +12434,7 @@
 	  });
 	});
 	QUnit.asyncTest('mapFn error', function (assert) {
-	  Array.fromAsync(createIterable$1([1]), function () {
+	  Array.fromAsync(createIterable([1]), function () {
 	    throw 42;
 	  }).then(function () {
 	    assert.ok(false, 'should reject');
@@ -12427,7 +12449,7 @@
 	});
 	QUnit.asyncTest('sync iterable return on early termination', function (assert) {
 	  var closed = false;
-	  var closable = createIterable$1([1, 2, 3], {
+	  var closable = createIterable([1, 2, 3], {
 	    "return": function () {
 	      closed = true;
 	      return {

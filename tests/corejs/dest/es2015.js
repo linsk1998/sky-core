@@ -1422,29 +1422,74 @@ return class extends Parent { /* empty */ };
 	  }
 	});
 
-	function keys$1() {
-		var array = this;
-		var index = 0;
-		return {
-			next: function() {
-				var value;
-				var done = array.length <= index;
-				if(!done) {
-					value = index;
-					index++;
-				}
-				return {
-					done: done, value: value
-				};
-			},
-			'@@iterator': function() {
-				return this;
-			},
-			'@@toStringTag': 'Array Iterator'
-		};
+	var Iterator$3 = window.Iterator;
+
+	// JS 创建的 Iterator 构造器：没有原生迭代器体系可挂接时的基底
+	// prototype 上只放 @@iterator（返回 this），next 等迭代方法后续追加
+	// Iterator 是抽象基类：直接调用和 new 都抛 TypeError（无法识别 new.target，
+	// 用两条 this 检查模拟规范——this 不是实例→直接调用；this 的原型就是
+	// Iterator.prototype→直接 new。子类 super() 时 this 的原型是子类.prototype，放行）
+	var Iterator$2 = function Iterator() {
+		if(!(this instanceof Iterator)) {
+			throw new TypeError("Constructor Iterator requires 'new'");
+		}
+		if(Object.getPrototypeOf(this) === Iterator.prototype) {
+			throw new TypeError('Abstract class Iterator not directly constructable');
+		}
+	};
+	Iterator$2.prototype[iterator$1] = function() {
+		return this;
+	};
+	Iterator$2.prototype.constructor = Iterator$2;
+
+	// es2015（Chrome63+/Safari10.1+/FF67+）的数组迭代器全部挂在共享原型上
+	// （三引擎分别在 Chrome45/FF45/Safari9.1 完成 share 化），无 1级游离、无旧协议，
+	// setup 只需把 Iterator.prototype 指向共享原型，无需挂接与 @@iterator 校验
+	function setupIterarorPrototype() {
+		var it = [][iterator$1]();
+		var p1 = Object.getPrototypeOf(it);
+		Iterator$2.prototype = Object.getPrototypeOf(p1);
+		return Iterator$2;
 	}
 
-	definePrototype(Array, 'keys', keys$1);
+	// es2015 tier 无 FF17-56 的非标准全局 Iterator（FF57 已移除），无需识别，
+	// 仅区分原生（Chrome122+/FF131+/Safari18+）与缺失
+	var Iterator$1 = Iterator$3;
+	if(!Iterator$1) {
+		Iterator$1 = setupIterarorPrototype();
+		window.Iterator = Iterator$1;
+	}
+
+	var ArrayIterator = function ArrayIterator(array, next) {
+		this.array = array;
+		this.index = 0;
+		this.next = next;
+	};
+	ArrayIterator.prototype = Object.create(Iterator.prototype);
+	ArrayIterator.prototype['@@toStringTag'] = 'Array Iterator';
+
+	function keysNext() {
+		var value;
+		var done = this.array.length <= this.index;
+		if(!done) {
+			value = this.index;
+			this.index++;
+		}
+		return {
+			done: done, value: value
+		};
+	}
+	function keys$1() {
+		return new ArrayIterator(this, keysNext);
+	}
+
+	// 无原生 Symbol 的环境里部分浏览器（如 WebKitMini 8.0）自带返回坏迭代器
+	// （原型链上没有 next）的 Array#keys，definePrototype 会保留它，故直接覆盖
+	if(Symbol$7) {
+		definePrototype(Array, 'keys', keys$1);
+	} else {
+		Array.prototype.keys = keys$1;
+	}
 
 	QUnit.test('Object.keys', assert => {
 	  assert.isFunction(Object.keys);
@@ -1716,70 +1761,64 @@ return class extends Parent { /* empty */ };
 		return typeof obj === 'function';
 	};
 
-	function values() {
-		var array = this;
-		var index = 0;
+	function valuesNext() {
+		var value;
+		var done = this.array.length <= this.index;
+		if(!done) {
+			value = this.array[this.index];
+			this.index++;
+		}
 		return {
-			next: function() {
-				var value;
-				var done = array.length <= index;
-				if(!done) {
-					value = array[index];
-					index++;
-				}
-				return {
-					done: done, value: value
-				};
-			},
-			'@@iterator': function() {
-				return this;
-			},
-			'@@toStringTag': 'Array Iterator'
+			done: done, value: value
 		};
+	}
+	function values() {
+		return new ArrayIterator(this, valuesNext);
 	}
 
 	if(!Array.prototype[iterator$1]) {
 		Array.prototype[iterator$1] = values;
 	}
 
-	function iterator() {
-		var p = 0;
-		var string = this;
-		var size = this.length;
-		return {
-			next: function() {
-				var value;
-				var done = p >= string.length;
-				if(!done) {
-					value = string.charAt(p);
-					var first = value.charCodeAt(0);
-					if( // 检查是否开始 surrogate pair
-						first >= 0xD800 && first <= 0xDBFF && // high surrogate
-						size > p + 1 // 下一个编码单元
-					) {
-						var second = string.charCodeAt(p + 1);
-						if(second >= 0xDC00 && second <= 0xDFFF) { // low surrogate
-							value = string.substr(p, 2);
-							p++;
-						}
-					}
-					p++;
+	function StringIterator(string) {
+		this.string = string;
+		this.index = 0;
+	}
+	StringIterator.prototype = Object.create(Iterator.prototype);
+	StringIterator.prototype.next = function() {
+		var value;
+		var done = this.index >= this.string.length;
+		if(!done) {
+			value = this.string.charAt(this.index);
+			var first = value.charCodeAt(0);
+			if( // 检查是否开始 surrogate pair
+				first >= 0xD800 && first <= 0xDBFF && // high surrogate
+				this.string.length > this.index + 1 // 下一个编码单元
+			) {
+				var second = this.string.charCodeAt(this.index + 1);
+				if(second >= 0xDC00 && second <= 0xDFFF) { // low surrogate
+					value = this.string.substr(this.index, 2);
+					this.index++;
 				}
-				return {
-					value: value,
-					done: done
-				};
-			},
-			'@@iterator': function() {
-				return this;
 			}
+			this.index++;
+		}
+		return {
+			value: value,
+			done: done
 		};
+	};
+	StringIterator.prototype['@@toStringTag'] = 'String Iterator';
+
+	function iterator() {
+		return new StringIterator(this);
 	}
 
 	function ES6Iterator(it, transform) {
 		this.iterator = it;
 		this.transform = transform;
 	}
+	ES6Iterator.prototype = Object.create(Iterator.prototype);
 	ES6Iterator.prototype.next = function() {
 		var r = {};
 		try {
@@ -1794,10 +1833,6 @@ return class extends Parent { /* empty */ };
 			r.value = this.transform(r.value);
 		}
 		return r;
-	};
-	//使用ff版iterator必然不支持Symbol，因此不使用Symbol.iterator，避免产生依赖
-	ES6Iterator.prototype['@@iterator'] = function() {
-		return this;
 	};
 	function toES6Iterator(it, transform) {
 		return new ES6Iterator(it, transform);
@@ -3188,29 +3223,28 @@ return class extends Parent { /* empty */ };
 
 	definePrototype(Array, 'values', Array.prototype[Symbol.iterator]);
 
-	function entries() {
-		var array = this;
-		var index = 0;
+	function entriesNext() {
+		var value;
+		var done = this.array.length <= this.index;
+		if(!done) {
+			value = [this.index, this.array[this.index]];
+			this.index++;
+		}
 		return {
-			next: function() {
-				var value;
-				var done = array.length <= index;
-				if(!done) {
-					value = [index, array[index]];
-					index++;
-				}
-				return {
-					done: done, value: value
-				};
-			},
-			'@@iterator': function() {
-				return this;
-			},
-			'@@toStringTag': 'Array Iterator'
+			done: done, value: value
 		};
 	}
+	function entries() {
+		return new ArrayIterator(this, entriesNext);
+	}
 
-	definePrototype(Array, 'entries', entries);
+	// 无原生 Symbol 的环境里部分浏览器（如 WebKitMini 8.0）自带返回坏迭代器
+	// （原型链上没有 next）的 Array#entries，definePrototype 会保留它，故直接覆盖
+	if(Symbol$7) {
+		definePrototype(Array, 'entries', entries);
+	} else {
+		Array.prototype.entries = entries;
+	}
 
 	const {
 	  ownKeys: ownKeys$2

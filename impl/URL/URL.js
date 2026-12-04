@@ -1,18 +1,14 @@
-import "sky-core/polyfill/String/prototype/startsWith";
+import { toString } from "./toString";
 
-import { SearchParams } from "./SearchParams";
+var pattern = /^(\w+:)(?:\/\/(?:([^@:/]+)(?:\:([^@:/]+))?@)?([^:/]*)(?:\:([^/]+))?)?(\/[^?#]*)?(\?[^#]*)?(\#.*)?$/;
 
 export function URL(relativePath) {
 	if(typeof relativePath !== "string") relativePath = String(relativePath);
-	var absolutePath = arguments[1];
-	if(absolutePath !== undefined) {
-		if(typeof absolutePath !== "object" || !absolutePath.href) {
-			absolutePath = new URL(absolutePath);
-		}
+	var base = arguments[1];
+	if(base !== undefined && (typeof base !== "object" || !base.href)) {
+		base = new URL(base);
 	}
-	this.searchParams = new SearchParams(this);
-	var path, arr;
-	var pattern = /^(\w+:)(?:\/\/(?:([^@:/]+)(?:\:([^@:/]+))?@)?([^:/]*)(?:\:([^/]+))?)?(\/[^?#]*)?(\?[^#]*)?(\#.*)?$/;
+	var arr, path, i;
 	if(arr = relativePath.match(pattern)) {
 		this.protocol = arr[1];
 		this.username = arr[2] || '';
@@ -22,114 +18,51 @@ export function URL(relativePath) {
 		this.pathname = arr[6] || '';
 		this.search = arr[7] || '';
 		this.hash = arr[8] || '';
-	} else if(absolutePath) {
-		var absInfo = absolutePath.indexOf ? new URL(absolutePath) : absolutePath;
-		this.protocol = absInfo.protocol;
-		this.username = absInfo.username || '';
-		this.password = absInfo.password || '';
-		this.pathname = absInfo.pathname;
-		this.hostname = absInfo.hostname;
-		this.port = absInfo.port;
-		if(relativePath.startsWith("#")) {
-			this.search = absInfo.search;
+	} else if(base) {
+		this.protocol = base.protocol;
+		this.username = base.username || '';
+		this.password = base.password || '';
+		this.pathname = base.pathname;
+		this.hostname = base.hostname;
+		this.port = base.port;
+		if(relativePath.charAt(0) === "#") {
+			this.search = base.search;
 			this.hash = relativePath;
-			return;
-		} else if(relativePath.startsWith("?")) {
-			var a = relativePath.indexOf("#");
-			if(a < 0) {
-				this.search = relativePath;
-				this.hash = "";
-			} else {
-				this.search = relativePath.substr(0, a);
-				this.hash = relativePath.substring(a, relativePath.length);
-			}
-			return;
-		} else if(relativePath.startsWith("/")) {
-			path = relativePath;
-		} else if(relativePath.startsWith("../")) {
-			path = absInfo.pathname.replace(/\/[^\/]*$/, "/") + relativePath;
-			pattern = /[^\/]+\/\.\.\//;
-			while(pattern.test(path)) {
-				path = path.replace(pattern, "");
-			}
-			path = path.replace(/^(\/\.\.)+/, "");
+		} else if(relativePath.charAt(0) === "?") {
+			i = relativePath.indexOf("#");
+			this.search = i < 0 ? relativePath : relativePath.substring(0, i);
+			this.hash = i < 0 ? "" : relativePath.substring(i);
 		} else {
-			path = absInfo.pathname.replace(/[^\/]*$/, "") + relativePath.replace(/^\.\//, "");
+			if(relativePath.charAt(0) === "/") {
+				path = relativePath;
+			} else if(relativePath.substring(0, 3) === "../") {
+				path = base.pathname.replace(/\/[^\/]*$/, "/") + relativePath;
+				while(/[^\/]+\/\.\.\//.test(path)) {
+					path = path.replace(/[^\/]+\/\.\.\//, "");
+				}
+				path = path.replace(/^(\/\.\.)+/, "");
+			} else {
+				path = base.pathname.replace(/[^\/]*$/, "") + relativePath.replace(/^\.\//, "");
+			}
+			this.pathname = path;
+			this.search = "";
+			this.hash = "";
 		}
-		this.pathname = path;
-		this.search = '';
-		this.hash = '';
 	} else {
 		throw new TypeError("Invalid URL");
 	}
-};
-
-export var URLProperties = {
-	host: {
-		enumerable: true,
-		get: function() {
-			if(this.port) {
-				return this.hostname + ":" + this.port;
-			}
-			return this.hostname;
-		},
-		set: function(value) {
-			if(/:$/.test(value)) {
-				value = value.replace(/:$/, "");
-			}
-			var pattern = /(.*):(\d+)$/;
-			var arr = value.match(pattern);
-			if(arr) {
-				this.hostname = arr[1];
-				this.port = arr[2];
-			} else {
-				this.hostname = value;
-			}
+	// URL 不可变：派生属性一次性计算并作为普通成员赋值，不提供 getter/setter
+	this.host = this.port ? this.hostname + ":" + this.port : this.hostname;
+	this.origin = this.protocol + "//" + this.host;
+	var user = this.username;
+	if(user) {
+		if(this.password) {
+			user += ":" + this.password;
 		}
-	},
-	origin: {
-		enumerable: true,
-		get: function() {
-			return this.protocol + "//" + this.host;
-		}
-	},
-	href: {
-		enumerable: true,
-		get: function() {
-			var user = this.username;
-			if(user) {
-				if(this.password) {
-					user += ":" + this.password;
-				}
-				user += "@";
-			}
-			return this.protocol + "//" + user + this.host + this.pathname + this.search + this.hash;
-		},
-		set: function(value) {
-			var url = new URL(value);
-			if(url.hostname) {
-				this.hostname = url.hostname;
-				this.port = url.port;
-			} else {
-				this.host = url.host;
-			}
-			this.protocol = url.protocol;
-			this.pathname = url.pathname;
-			this.search = url.search;
-			this.hash = url.hash;
-			this.username = url.username;
-			this.password = url.password;
-		}
+		user += "@";
 	}
-};
-URL.prototype.toString = URL.prototype.toJSON = function() {
-	return this.href;
-};
-export function getSearchParams() {
-	var searchParams = new SearchParams(this);
-	Object.defineProperty(this, "searchParams", {
-		enumerable: true,
-		value: searchParams
-	});
-	return searchParams;
+	this.href = this.protocol + "//" + user + this.host + this.pathname + this.search + this.hash;
+	this.searchParams = new URLSearchParams(this.search.replace(/^\?/, ""));
 }
+
+URL.prototype.toString = URL.prototype.toJSON = toString;

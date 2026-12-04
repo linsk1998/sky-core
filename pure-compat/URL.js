@@ -1,4 +1,3 @@
-
-import { URL$vb, initURL } from "../impl/URL/URL$vb";
-initURL();
-export default URL$vb;
+import { URL as impl_URL } from "../impl/URL/URL";
+// 同 polyfill-compat：必然无原生，直接导出
+export default impl_URL;
