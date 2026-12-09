@@ -75,6 +75,15 @@ module.exports = [
 			".innerText": "sky-core/polyfill/Element/prototype/innerText",
 			// URL：es2015 层浏览器有原生 URL 但可能缺 searchParams/toJSON 等
 			"URL": "sky-core/polyfill/URL",
+			// URLSearchParams：原生有 sort 但缺 size（Chrome 113 / Firefox 112 / Safari 17 才加）；
+			// 迭代接口供无 sort 被整体替换的版本（Safari 10.1 / Edge 16）使用，保留原生时自动 no-op
+			"URLSearchParams": [
+				"sky-core/polyfill/URLSearchParams",
+				"sky-core/polyfill/URLSearchParams/prototype/entries",
+				"sky-core/polyfill/URLSearchParams/prototype/keys",
+				"sky-core/polyfill/URLSearchParams/prototype/values",
+				"sky-core/polyfill/URLSearchParams/prototype/@@iterator"
+			],
 			// toLocaleFormat 这个只有火狐支持，非标准
 			".toLocaleFormat": "sky-core/polyfill/Date/prototype/toLocaleFormat",
 			//toISOString的兼容性还过的去，可以不要

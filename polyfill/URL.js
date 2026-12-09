@@ -5,7 +5,7 @@ import { fix_URL } from "../impl/URL/fix_URL";
 if(!URL) {
 	window.URL = impl_URL;
 } else {
-	var usable = checkUrlConstructor(URL, impl_URL);
+	var usable = checkUrlConstructor(URL);
 	if(usable !== URL) {
 		window.URL = usable;
 	} else {

@@ -81,7 +81,15 @@ module.exports = [
 
 			/* Edge12+ Chrome32 Firefox4+ */
 			'URL': "sky-core/polyfill/URL",
-			'URLSearchParams': "sky-core/polyfill/URLSearchParams",
+			// URLSearchParams 迭代接口：原生被整体替换为 impl 时需要补；
+			// 保留原生的浏览器已自带，各模块在 definePrototype 处自动 no-op
+			'URLSearchParams': [
+				"sky-core/polyfill/URLSearchParams",
+				"sky-core/polyfill/URLSearchParams/prototype/entries",
+				"sky-core/polyfill/URLSearchParams/prototype/keys",
+				"sky-core/polyfill/URLSearchParams/prototype/values",
+				"sky-core/polyfill/URLSearchParams/prototype/@@iterator"
+			],
 
 			/* Chrome38 firefox28 Safari10 Android4.4.4 */
 			"File": "sky-core/polyfill/File",

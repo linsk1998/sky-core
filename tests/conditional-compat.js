@@ -289,7 +289,15 @@ module.exports = [
 
 			// URL 不可变（无属性 setter），修改属性的用例不适用；需与 URLSearchParams 一同引入
 			"URL": "sky-core/polyfill/URL",
-			"URLSearchParams": "sky-core/polyfill/URLSearchParams",
+			// URLSearchParams 迭代接口：原生被整体替换为 impl 时需要补；
+			// 保留原生的浏览器已自带，各模块在 definePrototype 处自动 no-op
+			"URLSearchParams": [
+				"sky-core/polyfill/URLSearchParams",
+				"sky-core/polyfill/URLSearchParams/prototype/entries",
+				"sky-core/polyfill/URLSearchParams/prototype/keys",
+				"sky-core/polyfill/URLSearchParams/prototype/values",
+				"sky-core/polyfill/URLSearchParams/prototype/@@iterator"
+			],
 
 		},
 		pure: {

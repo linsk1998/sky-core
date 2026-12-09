@@ -143,6 +143,29 @@ pnpm link ../../test/local-test-runner   # 在 sky-core 目录执行
 
 link 会把 `link:` 路径写进 package.json 的 devDependencies（临时状态，发布 sky-core 前会先把 local-test-runner 发到 npm 换成正式版本号），另外还会生成 `pnpm-workspace.yaml` 的 overrides（它会强制 link 解析，发布换正式版时必须删掉）。改过它的 `src/` 后要在其目录里 `npm run build` 重建 dist。
 
+### 如何探测特性是否原生支持
+
+在编写 polyfill 前，往往需要获取一个特性的兼容情况；当需要精确值时，凭记忆或 caniuse 的结论可能不满足，此时要用真实浏览器跑一下。范围只选有疑问的那几个版本，不要全量跑。
+
+local-test-runner 是通用运行器，只做**静态文件服务器 + 启动本机真实浏览器 + 收集页面回传的结果**三件事，不认识 rollup，也不做任何 polyfill 注入（`test:local` 里的四套产物构建和注入劫持都是 `tests/run-local.js` 通过它的 `loadHtml` / `configureServer` 钩子在上层做的）。
+
+所以可以直接写一个只调原生 API 的普通 HTML 页，用 `serve()` 挂目录、`scan()` 扫浏览器、`runQueue()` 跑。不要为了测原生行为另写 spawn/taskkill 驱动脚本——启动参数、进程回收、超时处理 runner 都已经做好了。
+
+```js
+const { serve, scan, runQueue, report } = require("local-test-runner");
+
+serve({ port: 3000, host: "127.0.0.1", root: "调查页所在目录" }).then(async (server) => {
+	const tasks = await scan("D:/App/Browser/Firefox/*/firefox.exe", {
+		filter: (cmd, v) => parseFloat(v) >= 45 && parseFloat(v) <= 60,
+		map: (cmd, v) => ({ preset: "Firefox", command: cmd, url: "http://127.0.0.1:3000/survey.html", version: v })
+	});
+	report(await runQueue(tasks), tasks);
+	server.close();
+});
+```
+
+调查页**不能用 fetch 上报**（老浏览器没有），用 runner 的结果回调协议（表单 POST）或 XHR。
+
 ## 如何新增测试
 
 ### 第一步：找参考
@@ -221,6 +244,7 @@ QUnit 运行时统一来自 `qunitjs@1.9.0`（devDependency）。
 - 用户直接说**推送**，等于 stage 后 commit，再 push。
 - 用户的暂存区是"已认可 checkpoint"：之后的新改动一律留在工作区不并入暂存区，让用户用 `git diff --cached`（已认可部分）和 `git diff` / 未跟踪文件（新改动）分开审阅。
 - index 没有历史，`git reset` 之后暂存快照不可复原；靠"文件内容未变时重新 add 等价"只能近似恢复。执行 stage 后应把清单报给用户留底。
+- 用户明确说 stage 后，后续**不得再自行 stage**。除非用户又明确说 stage 或提交，否则新改动一律留在工作区；不要再 `git add -A`、不要再"顺手帮用户 stage"。index 只能由用户显式触发来改写一次。
 
 ## 判定标准
 
