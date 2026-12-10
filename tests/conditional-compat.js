@@ -314,7 +314,7 @@ module.exports = [
 
 			/* IE9+ Chrome6+ Firefox4+ Safari5.1+ Opera12.1+ */
 			"Object.preventExtensions": "sky-core/pure/Object/preventExtensions",
-			"Object.seal": "sky-core/polyfill/Object/seal",
+			"Object.seal": "sky-core/pure/Object/seal",
 			"Object.freeze": "sky-core/pure/Object/freeze",
 			"Object.isExtensible": "sky-core/pure/Object/isExtensible",
 			"Object.isSealed": "sky-core/pure/Object/isSealed",
