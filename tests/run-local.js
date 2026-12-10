@@ -168,6 +168,7 @@ async function collectTasks(runner, options) {
 						command: v.command,
 						preset: v.preset,
 						emulateIE: v.emulateIE,
+						killProcessName: v.killProcessName,
 						conf: conf,
 						family: family
 					};
@@ -226,6 +227,9 @@ async function collectTasks(runner, options) {
 		};
 		if(item.command) {
 			task.command = item.command;
+		}
+		if(item.killProcessName) {
+			task.killProcessName = item.killProcessName;
 		}
 		var preset = item.preset || item.conf.preset;
 		if(preset) {

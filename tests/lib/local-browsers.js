@@ -13,6 +13,11 @@
  *   IE6~10 用独立 exe（VirtIE6 / ThinApp）
  *   IE11 用系统 iexplore.exe（IE preset）
  *   IE5 用 mshta（IE-Embedding preset）
+ * killProcessName 是任务结束后按进程名兜底杀掉的进程（taskkill /im，在按
+ * PID 杀之后执行）：启动器把会话移交给真正的浏览器进程后自己退出，PID 即失效。
+ * 真实进程名按包各不相同（用 Get-CimInstance 实测；tasklist 看不见 ThinApp 进程）：
+ *   VirtIE6 → exe 名本身；IE7/8/10 → IE<N>.dat（IE10 的 exe 进程是 .dat 的子进程，
+ *   /T 连树杀）；IE9 → IE9(64-bit).exe（这个包没有 .dat 进程）
  * 测试页的条件注释按目标版本求值（ie<9 走 compat 产物，ie>=9 走 modern）。
  */
 
@@ -58,11 +63,11 @@ var BROWSER_FAMILIES = {
 		// IE6~10 用独立 exe；IE11 用内置 IE preset（iexplore）；
 		// IE5 用 IE-Embedding preset（mshta），并加 ?ie=5 让页面走 compat 产物
 		versions: [
-			{ version: "6", command: "D:/App/Browser/IE/Azure/VirtIE6 by Azure.no_plugins.exe" },
-			{ version: "7", command: "D:/App/Browser/IE/ThinApp/IE7.exe" },
-			{ version: "8", command: "D:/App/Browser/IE/ThinApp/IE8.exe" },
-			{ version: "9", command: "D:/App/Browser/IE/ThinApp/IE9(64-bit).exe" },
-			{ version: "10", command: "D:/App/Browser/IE/ThinApp/IE10(32-bit).exe" },
+			{ version: "6", command: "D:/App/Browser/IE/Azure/VirtIE6 by Azure.no_plugins.exe", killProcessName: "VirtIE6 by Azure.no_plugins.exe" },
+			{ version: "7", command: "D:/App/Browser/IE/ThinApp/IE7.exe", killProcessName: "IE7.dat" },
+			{ version: "8", command: "D:/App/Browser/IE/ThinApp/IE8.exe", killProcessName: "IE8.dat" },
+			{ version: "9", command: "D:/App/Browser/IE/ThinApp/IE9(64-bit).exe", killProcessName: "IE9(64-bit).exe" },
+			{ version: "10", command: "D:/App/Browser/IE/ThinApp/IE10(32-bit).exe", killProcessName: "IE10.dat" },
 			{ version: "11", preset: "IE" },
 			{ version: "5", preset: "IE-Embedding", emulateIE: true }
 		]

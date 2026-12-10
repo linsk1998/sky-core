@@ -13,20 +13,19 @@ if(!URLSearchParams || !sort) {
 	window.URLSearchParams = impl_URLSearchParams;
 } else {
 	var prototype = URLSearchParams.prototype;
-	// size 是 Chrome 113 / Firefox 112 / Safari 17 才加的 getter，用 forEach 计数补齐
+	// size 是 Chrome 113 / Firefox 112 / Safari 17 才加的 getter，用 forEach 计数补齐。
+	// es2015 层保留原生的浏览器有的已带 size，要先判断（modern 层的不用，见 polyfill-modern）
 	if(!("size" in prototype)) {
 		Object.defineProperty(prototype, "size", {
 			enumerable: true, configurable: true,
 			get: getParamsSize
 		});
 	}
-	// delete(name, value) 按值删除是 Chrome 117 / Firefox 115 / Safari 17 才加的；
+	// delete(name, value) 按值删除是 Chrome 117 / Firefox 115 才加的（Safari 11 已支持）；
 	// 旧版原生 delete 会忽略第二参（删掉同名全部），探测到不支持则包装补齐
-	(function() {
-		var sample = new URLSearchParams("a=1&a=2"), nativeDelete = prototype.delete;
-		try { sample.delete("a", "1"); } catch(e) { /* 个别旧版可能抛错，视为不支持 */ }
-		if(sample.getAll("a").length !== 1 || sample.get("a") !== "2") {
-			prototype.delete = fixParamsDelete(nativeDelete);
-		}
-	})();
+	var sample = new URLSearchParams("a=1&a=2"), nativeDelete = prototype.delete;
+	sample.delete("a", "1");
+	if(sample.getAll("a").length !== 1 || sample.get("a") !== "2") {
+		prototype.delete = fixParamsDelete(nativeDelete);
+	}
 }
