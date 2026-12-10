@@ -13,6 +13,8 @@ module.exports = {
 	node: [
 		"tests/corejs/es/es.math.sum-precise.js",
 		"tests/mdn/Math/sumPrecise.js",
+		"tests/mdn/String/isWellFormed.js",
+		"tests/mdn/String/toWellFormed.js",
 	],
 
 	/**

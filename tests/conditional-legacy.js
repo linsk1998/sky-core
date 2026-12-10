@@ -206,6 +206,8 @@ module.exports = [
 			"Array.fromAsync": "sky-core/polyfill/Array/fromAsync",
 			/* Chrome122+ Firefox131+ Safari18+ */
 			"Iterator": "sky-core/polyfill/Iterator",
+			/* Chrome128+ Firefox134+ Safari18.2+ */
+			"Promise.try": "sky-core/polyfill/Promise/try",
 			// ES2026
 			/* Chrome134+ Firefox138+ Safari18.4+ */
 			"Error.isError": "sky-core/polyfill/Error/isError",
@@ -362,39 +364,39 @@ module.exports = [
 		babelrc: false,
 		compact: false,
 		plugins: [
-	["@babel/plugin-transform-runtime", {
-		absoluteRuntime: false,
-		corejs: false,
-		helpers: true,
-		regenerator: true,
-		useESModules: true,
-		version: babelRuntimeVersion
-	}],
-	// ES2019
-	"@babel/plugin-transform-optional-catch-binding",
-	"@babel/plugin-transform-json-strings",
-	// ES2018
-	"@babel/plugin-transform-async-generator-functions",
-	"@babel/plugin-transform-named-capturing-groups-regex",
-	["@babel/plugin-transform-object-rest-spread", { loose: true, "useBuiltIns": true }],
-	// ES2016
-	"@babel/plugin-transform-exponentiation-operator",
-	// ES2015
-	"@babel/plugin-transform-arrow-functions",
-	"@babel/plugin-transform-block-scoping",
-	["@babel/plugin-transform-classes", { loose: true }],
-	["@babel/plugin-transform-computed-properties", { loose: true }],
-	["@babel/plugin-transform-destructuring", { loose: true, "useBuiltIns": true }],
-	"@babel/plugin-transform-duplicate-keys",
-	["@babel/plugin-transform-for-of", { loose: true }],
-	"@babel/plugin-transform-instanceof",
-	"@babel/plugin-transform-literals",
-	"@babel/plugin-transform-new-target",
-	["@babel/plugin-transform-parameters", { loose: true }],
-	"@babel/plugin-transform-shorthand-properties",
-	["@babel/plugin-transform-spread", { loose: true }],
-	["@babel/plugin-transform-template-literals", { loose: true }],
-	"@babel/plugin-transform-typeof-symbol"
+			["@babel/plugin-transform-runtime", {
+				absoluteRuntime: false,
+				corejs: false,
+				helpers: true,
+				regenerator: true,
+				useESModules: true,
+				version: babelRuntimeVersion
+			}],
+			// ES2019
+			"@babel/plugin-transform-optional-catch-binding",
+			"@babel/plugin-transform-json-strings",
+			// ES2018
+			"@babel/plugin-transform-async-generator-functions",
+			"@babel/plugin-transform-named-capturing-groups-regex",
+			["@babel/plugin-transform-object-rest-spread", { loose: true, "useBuiltIns": true }],
+			// ES2016
+			"@babel/plugin-transform-exponentiation-operator",
+			// ES2015
+			"@babel/plugin-transform-arrow-functions",
+			"@babel/plugin-transform-block-scoping",
+			["@babel/plugin-transform-classes", { loose: true }],
+			["@babel/plugin-transform-computed-properties", { loose: true }],
+			["@babel/plugin-transform-destructuring", { loose: true, "useBuiltIns": true }],
+			"@babel/plugin-transform-duplicate-keys",
+			["@babel/plugin-transform-for-of", { loose: true }],
+			"@babel/plugin-transform-instanceof",
+			"@babel/plugin-transform-literals",
+			"@babel/plugin-transform-new-target",
+			["@babel/plugin-transform-parameters", { loose: true }],
+			"@babel/plugin-transform-shorthand-properties",
+			["@babel/plugin-transform-spread", { loose: true }],
+			["@babel/plugin-transform-template-literals", { loose: true }],
+			"@babel/plugin-transform-typeof-symbol"
 		],
 		include: [
 			"tests/corejs/**/*",
@@ -406,10 +408,10 @@ module.exports = [
 		babelrc: false,
 		compact: false,
 		plugins: [
-	"@babel/plugin-transform-member-expression-literals",
-	"@babel/plugin-transform-property-literals",
-	"@babel/plugin-transform-reserved-words",
-	"@babel/plugin-transform-jscript"
+			"@babel/plugin-transform-member-expression-literals",
+			"@babel/plugin-transform-property-literals",
+			"@babel/plugin-transform-reserved-words",
+			"@babel/plugin-transform-jscript"
 		]
 	})
 ];

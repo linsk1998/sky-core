@@ -270,6 +270,8 @@ import "sky-core/polyfill/Set/prototype/isSubsetOf";
 import "sky-core/polyfill/Set/prototype/isSupersetOf";
 import "sky-core/polyfill/Set/prototype/isDisjointFrom";
 import "sky-core/polyfill/Array/fromAsync";
+/* Chrome128+ Firefox134+ Safari18.2+ */
+import "sky-core/polyfill/Promise/try";
 
 /* ES2026 */
 /* Chrome134+ Firefox138+ Safari18.4+ */

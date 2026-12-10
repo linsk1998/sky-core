@@ -117,7 +117,7 @@ npm run test:node -- "tests/corejs/es/*.js"                      # glob（支持
 2. 加载 `qunitjs@1.9.0`（devDependency，html 页面里引用的也是 `node_modules/qunitjs` 同一份，保证断言语义同构——不要换成 node-qunit，它只接受文件路径且内置 qunit 2.x 会破坏现有 helpers）；
 3. 在本进程执行产物，失败时输出明细并以非 0 码退出。
 
-预期基线：默认范围（Math.sumPrecise 的 core-js 移植 + MDN 示例）80/80。**跑完不符合这个基线说明你改坏了东西，先自查，不要修改测试预期来"凑绿"。**
+预期基线：默认范围（Math.sumPrecise 与 String.isWellFormed / toWellFormed 的 MDN 示例）101/101。**跑完不符合这个基线说明你改坏了东西，先自查，不要修改测试预期来"凑绿"。**
 
 ## npm run test:local（本机浏览器）
 

@@ -46,10 +46,12 @@ module.exports = [
 			"Array.fromAsync": "sky-core/polyfill/Array/fromAsync",
 			/* Chrome122+ Firefox131+ Safari18+ */
 			"Iterator": "sky-core/polyfill/Iterator",
+			/* Chrome128+ Firefox134+ Safari18.2+ */
+			"Promise.try": "sky-core/polyfill/Promise/try",
 			// ES2026
 			/* Chrome134+ Firefox138+ Safari18.4+ */
 			"Error.isError": "sky-core/polyfill/Error/isError",
-		
+
 			// 以下条目自第二个 polyfill({modules:...}) 死块迁入（modules 选项无效，从未生效）
 			// breaking change
 			'.toFixed': "sky-core/polyfill/Number/prototype/toFixed",
@@ -171,16 +173,16 @@ module.exports = [
 		babelrc: false,
 		compact: false,
 		plugins: [
-	["@babel/plugin-transform-runtime", {
-		absoluteRuntime: false,
-		corejs: false,
-		helpers: true,
-		regenerator: true,
-		useESModules: true,
-		version: babelRuntimeVersion
-	}],
-	// ES2019
-	"@babel/plugin-transform-optional-catch-binding"
+			["@babel/plugin-transform-runtime", {
+				absoluteRuntime: false,
+				corejs: false,
+				helpers: true,
+				regenerator: true,
+				useESModules: true,
+				version: babelRuntimeVersion
+			}],
+			// ES2019
+			"@babel/plugin-transform-optional-catch-binding"
 		],
 		include: [
 			"tests/corejs/**/*",

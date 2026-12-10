@@ -190,6 +190,8 @@ module.exports = [
 			"Array.fromAsync": "sky-core/polyfill/Array/fromAsync",
 			/* Chrome122+ Firefox131+ Safari18+ */
 			"Iterator": "sky-core/polyfill/Iterator",
+			/* Chrome128+ Firefox134+ Safari18.2+ */
+			"Promise.try": "sky-core/polyfill/Promise/try",
 			// ES2026
 			/* Chrome134+ Firefox138+ Safari18.4+ */
 			"Error.isError": "sky-core/polyfill/Error/isError",
@@ -198,7 +200,7 @@ module.exports = [
 			//这个实现基于IE的userData功能，只在同目录的HTML有效，如果需要html跨目录，要使用flash版的polyfill
 			// "localStorage": "sky-core/polyfill/localStorage",
 			// "sessionStorage": "sky-core/polyfill/sessionStorage",
-		
+
 			// 以下条目自第二个 polyfill({modules:...}) 死块迁入（modules 选项无效，从未生效）
 			// firefox3
 			".slice": "sky-core/polyfill/Array/prototype/slice",
@@ -343,38 +345,38 @@ module.exports = [
 		babelrc: false,
 		compact: false,
 		plugins: [
-	["@babel/plugin-transform-runtime", {
-		absoluteRuntime: false,
-		corejs: false,
-		helpers: true,
-		regenerator: true,
-		useESModules: true,
-		version: babelRuntimeVersion
-	}],
-	// ES2019
-	"@babel/plugin-transform-optional-catch-binding",
-	"@babel/plugin-transform-json-strings",
-	// ES2018
-	"@babel/plugin-transform-async-generator-functions",
-	"@babel/plugin-transform-named-capturing-groups-regex",
-	["@babel/plugin-transform-object-rest-spread", { loose: true, "useBuiltIns": true }],
-	// ES2016
-	"@babel/plugin-transform-exponentiation-operator",
-	// ES2015
-	"@babel/plugin-transform-arrow-functions",
-	"@babel/plugin-transform-block-scoping",
-	["@babel/plugin-transform-classes", { loose: true }],
-	["@babel/plugin-transform-computed-properties", { loose: true }],
-	["@babel/plugin-transform-destructuring", { loose: true, "useBuiltIns": true }],
-	"@babel/plugin-transform-duplicate-keys",
-	["@babel/plugin-transform-for-of", { loose: true }],
-	"@babel/plugin-transform-instanceof",
-	"@babel/plugin-transform-literals",
-	"@babel/plugin-transform-new-target",
-	["@babel/plugin-transform-parameters", { loose: true }],
-	"@babel/plugin-transform-shorthand-properties",
-	["@babel/plugin-transform-spread", { loose: true }],
-	["@babel/plugin-transform-template-literals", { loose: true }]
+			["@babel/plugin-transform-runtime", {
+				absoluteRuntime: false,
+				corejs: false,
+				helpers: true,
+				regenerator: true,
+				useESModules: true,
+				version: babelRuntimeVersion
+			}],
+			// ES2019
+			"@babel/plugin-transform-optional-catch-binding",
+			"@babel/plugin-transform-json-strings",
+			// ES2018
+			"@babel/plugin-transform-async-generator-functions",
+			"@babel/plugin-transform-named-capturing-groups-regex",
+			["@babel/plugin-transform-object-rest-spread", { loose: true, "useBuiltIns": true }],
+			// ES2016
+			"@babel/plugin-transform-exponentiation-operator",
+			// ES2015
+			"@babel/plugin-transform-arrow-functions",
+			"@babel/plugin-transform-block-scoping",
+			["@babel/plugin-transform-classes", { loose: true }],
+			["@babel/plugin-transform-computed-properties", { loose: true }],
+			["@babel/plugin-transform-destructuring", { loose: true, "useBuiltIns": true }],
+			"@babel/plugin-transform-duplicate-keys",
+			["@babel/plugin-transform-for-of", { loose: true }],
+			"@babel/plugin-transform-instanceof",
+			"@babel/plugin-transform-literals",
+			"@babel/plugin-transform-new-target",
+			["@babel/plugin-transform-parameters", { loose: true }],
+			"@babel/plugin-transform-shorthand-properties",
+			["@babel/plugin-transform-spread", { loose: true }],
+			["@babel/plugin-transform-template-literals", { loose: true }]
 		],
 		include: [
 			"tests/corejs/**/*",
@@ -386,9 +388,9 @@ module.exports = [
 		babelrc: false,
 		compact: false,
 		plugins: [
-	"@babel/plugin-transform-member-expression-literals",
-	"@babel/plugin-transform-property-literals",
-	"@babel/plugin-transform-reserved-words"
+			"@babel/plugin-transform-member-expression-literals",
+			"@babel/plugin-transform-property-literals",
+			"@babel/plugin-transform-reserved-words"
 		]
 	})
 ];
